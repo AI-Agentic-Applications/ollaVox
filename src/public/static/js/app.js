@@ -176,7 +176,24 @@ const UIRenderer = {
         $("chat").appendChild(d); $("chat").scrollTop = $("chat").scrollHeight; return d;
     },
     update(el, text) { el.querySelector(".body").innerHTML = MarkdownParser.render(text); $("chat").scrollTop = $("chat").scrollHeight },
-    pill(text) { const p = $("statusPill"); if (!text) { p.classList.remove("show"); return } p.textContent = text; p.classList.add("show") },
+
+    
+    pill(text) {
+        const p = $("statusPill");
+        if (!text) {
+            p.classList.remove("show");
+            return;
+        }
+        // A class based on the type of action for styling if desired
+        p.textContent = text;
+        p.classList.add("show");
+        
+        // Optional: Add specific classes for different behaviors
+        if (text.includes("Listening")) p.classList.add("listening-mode");
+        if (text.includes("Thinking")) p.classList.add("processing-mode");
+        if (text.includes("Speaking")) p.classList.add("speaking-mode");
+    },
+
     toast(t) { const x = $("toast"); x.textContent = t; x.classList.add("show"); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove("show"), 1800) },
     badge() { $("ctxBadge").textContent = ContextManager.total() + " / " + (Number(state.prefs.contextSize) || 4096) + " tokens" },
     status(cls, text) { $("statusDot").className = "dot " + cls; $("statusText").textContent = text }
@@ -186,27 +203,35 @@ const BargeInController = {
         window.speechSynthesis.cancel();
         state.speaking = false;
         state.ttsQueue = "";
+        
         if (state.abortController) {
             state.abortController.abort();
             state.abortController = null;
         }
+        
         state.generating = false;
         clearTimeout(state.turnTimer);
         state.pendingTurn = "";
+        
+        // Clear the status pill immediately to show we've stopped processing
         UIRenderer.pill("");
         UIRenderer.status("warn", "Interrupted");
+
+        // This timeout handles the visual feedback for the status text
         setTimeout(() => {
             if (!state.listening) {
                 UIRenderer.status(state.prefs.model ? "ok" : "warn", state.prefs.model ? "Ready" : "Disconnected");
             }
         }, 900);
     },
+
     isStopCommand(t) {
         const norm = t.trim().toLowerCase().replace(/[.,!?]/g, "").replace(/\s+/g, " ");
         const stops = state.prefs.stopCommands.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
         return stops.some(s => norm === s || norm.startsWith(s + " ") || norm.endsWith(" " + s));
     }
 };
+
 
 const SpeechEngine = {
     voices() { return window.speechSynthesis?.getVoices?.() || []; },
@@ -299,22 +324,25 @@ const SpeechEngine = {
         if (v) u.voice = v;
         u.rate = Number(state.prefs.speechRate) || 1;
 
-        // Keep a rolling 800-char history of spoken text so multi-sentence replies don't overwrite each other
         state.lastSpoken = ((state.lastSpoken || "") + " " + cleanText).slice(-800);
         state.echoGuardUntil = Date.now() + Math.max(3500, cleanText.length * 90);
 
         u.onstart = () => {
             state.speaking = true;
-            UIRenderer.pill("Speaking");
+            UIRenderer.pill("Speaking..."); // Ensure it says "Speaking..."
         };
+
         const finishUtterance = () => {
-            // Only clear speaking state when the entire TTS queue has finished
             if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
                 state.speaking = false;
-                state.echoGuardUntil = Date.now() + 1200; // 1.2s cooldown for trailing room echo & STT buffer flush
-                if (!state.generating) UIRenderer.pill("");
+                state.echoGuardUntil = Date.now() + 1200;
+                // Only clear the pill if we aren't currently generating a new turn
+                if (!state.generating) {
+                    UIRenderer.pill("");
+                }
             }
         };
+
         u.onend = finishUtterance;
         u.onerror = finishUtterance;
         speechSynthesis.speak(u);
@@ -517,55 +545,69 @@ const App = {
         }
     },
     async send(text) {
-        text = (text || $("prompt").value).trim(); if (!text || state.generating) return;
-        if (!state.prefs.model) { UIRenderer.toast("Select a model first"); return }
-        // $("prompt").value = ""; state.messages.push({ role: "user", content: text });
-        // const userEl = UIRenderer.add("user", text);
-        // const aiEl = UIRenderer.add("assistant", "");
-        // state.generating = true; UIRenderer.pill("Thinking"); UIRenderer.badge();
-        // let full = "", pending = "";
-        // try {
-        //     await APIClient.stream(ContextManager.trim(Number(state.prefs.contextSize) || 4096), tok => {
-        //         full += tok; pending += tok; pending = SpeechEngine.flushTTS(pending); UIRenderer.update(aiEl, full);
-        //     });
-        //     if (pending.trim()) SpeechEngine.speak(pending);
-        //     state.messages.push({ role: "assistant", content: full });
-        // } catch (e) {
-        //     if (e.name !== "AbortError") { UIRenderer.update(aiEl, full + "\n\n**Error:** " + e.message); UIRenderer.toast("Request failed") }
-        // } finally {
-        //     state.generating = false; state.abortController = null; UIRenderer.pill(state.speaking ? "Speaking" : ""); UIRenderer.badge();
-        // };
+     text = (text || $("prompt").value).trim(); 
+        if (!text) return;
+        if (!state.prefs.model) {
+            UIRenderer.toast("Select a model first"); 
+            return;
+        }
+
+        if (state.generating) {
+            BargeInController.interrupt();
+            await new Promise(r => setTimeout(r, 100));
+        }
+
         $("prompt").value = "";
-state.messages.push({ role: "user", content: text });
-ChatLogger.recordTurn(); // <-- Save user turn immediately
+        state.messages.push({ role: "user", content: text });
+        ChatLogger.recordTurn();
 
-const userEl = UIRenderer.add("user", text);
-const aiEl = UIRenderer.add("assistant", "");
-state.generating = true;
-UIRenderer.pill("Thinking");
-UIRenderer.badge();
+        const userEl = UIRenderer.add("user", text);
+        const aiEl = UIRenderer.add("assistant", "");
+        
+        // UI FEEDBACK: Show "Processing"
+        state.generating = true;
+        UIRenderer.pill("Thinking..."); 
+        UIRenderer.badge();
 
-let full = "", pending = "";
-try {
-  await APIClient.stream(ContextManager.trim(Number(state.prefs.contextSize) || 4096), tok => {
-    full += tok;
-    pending += tok;
-    pending = SpeechEngine.flushTTS(pending);
-    UIRenderer.update(aiEl, full);
-  });
-  if (pending.trim()) SpeechEngine.speak(pending);
-  state.messages.push({ role: "assistant", content: full });
-  ChatLogger.recordTurn(); // <-- Save completed assistant reply
-} catch (e) {
-  if (e.name !== "AbortError") {
-    UIRenderer.update(aiEl, full + "\n\n**Error:** " + e.message);
-    UIRenderer.toast("Request failed");
-  } else if (full.trim()) {
-    // Optional: also log partial responses if user interrupted via barge-in
-    state.messages.push({ role: "assistant", content: full + " [interrupted]" });
-    ChatLogger.recordTurn();
-  }
-}
+        let full = "", pending = "";
+        try {
+            await APIClient.stream(ContextManager.trim(Number(state.prefs.contextSize) || 4096), tok => {
+                full += tok;
+                pending += tok;
+                // This is where the text turns into speech. 
+                // We keep the pill as "Thinking..." until it actually starts speaking.
+                pending = SpeechEngine.flushTTS(pending);
+                UIRenderer.update(aiEl, full);
+            });
+
+            if (pending.trim()) {
+                // UI FEEDBACK: Switch from Thinking to Speaking
+                UIRenderer.pill("Speaking..."); 
+                SpeechEngine.speak(pending);
+            }
+
+            state.messages.push({ role: "assistant", content: full });
+            ChatLogger.recordTurn();
+        } catch (e) {
+            if (e.name !== "AbortError") {
+                UIRenderer.update(aiEl, full + "\n\n**Error:** " + e.message);
+                UIRenderer.toast("Request failed");
+            } else if (full.trim()) {
+                state.messages.push({ role: "assistant", content: full + " [interrupted]" });
+                ChatLogger.recordTurn();
+            }
+        } finally {
+            state.generating = false;
+            state.abortController = null;
+            // If we are currently speaking, keep the pill active, otherwise clear it.
+            if (!state.speaking) {
+                UIRenderer.pill("");
+            } else {
+                // If we are still speaking (but not generating), ensure it says Speaking
+                UIRenderer.pill("Speaking...");
+            }
+            UIRenderer.badge();
+        };
 
     },
     applyTheme() {
@@ -644,13 +686,3 @@ $("autoBargeIn").checked = p.autoBargeIn; $("stopCommands").value = p.stopComman
 App.applyTheme(); UIRenderer.badge(); App.bind(); App.refreshModels();
 if ("speechSynthesis" in window) { SpeechEngine.populateVoices(); speechSynthesis.onvoiceschanged = () => SpeechEngine.populateVoices() }
 if (!SpeechEngine.nativeSupported()) UIRenderer.toast("Native STT unavailable in this browser — use Offline Vosk-Browser");
-
-// ---
-
-
-
-// Inside App.send(text):
-
-
-
-
