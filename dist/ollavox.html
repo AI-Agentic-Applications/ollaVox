@@ -1,303 +1,951 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OllaVox — Offline-First Local LLM Voice Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48.8114 43.8121'%3E%3Cpath fill='%235b8cff' d='M24.3125 0C22.277-3.72741e-05 20.6562 2.41756 20.6562 5.41664L20.6562 21.0492C20.6562 22.292 19.8658 23.2995 18.8906 23.2995L18.8906 23.2995C17.9155 23.2995 17.125 22.292 17.125 21.0492L17.125 12.4264C17.125 10.3872 15.5973 8.72238 13.75 8.72238C11.9026 8.72218 10.4062 10.3873 10.4062 12.4264L10.4062 17.9824C10.4062 19.2252 9.61575 20.2327 8.64062 20.2327L6.1875 20.2327C5.72167 18.7015 4.5535 17.6041 3.1875 17.6041C1.41162 17.604 0 19.4431 0 21.7064L0 21.8657C7.94729e-05 24.1289 1.4117 25.968 3.1875 25.968C4.54075 25.968 5.68174 24.8877 6.15625 23.3792L8.64062 23.3792C9.61575 23.3792 10.4062 24.3867 10.4062 25.6295L10.4062 31.1855C10.4063 33.2248 11.9027 34.8497 13.75 34.8497C15.5974 34.8497 17.125 33.2246 17.125 31.1855L17.125 30.8868C17.125 29.644 17.9155 28.6365 18.8906 28.6365L18.8906 28.6365C19.8658 28.6365 20.6562 29.644 20.6562 30.8868L20.6562 38.1554C20.6562 41.1546 22.2771 43.6119 24.3125 43.6119C26.348 43.612 28 41.1545 28 38.1554L28 24.5143C28 23.2715 28.7905 22.264 29.7656 22.264L29.7656 22.264C30.7408 22.264 31.5312 23.2715 31.5312 24.5143L31.5312 31.1855C31.5312 33.2246 33.0277 34.8497 34.875 34.8497C36.7223 34.8497 38.2499 33.2248 38.25 31.1855L38.25 25.6295C38.25 24.3867 39.0405 23.3792 40.0156 23.3792L42.5 23.3792C42.9745 24.8877 44.0843 25.968 45.4375 25.968C47.2133 25.968 48.6563 24.1289 48.6562 21.8657L48.6562 21.7064C48.6562 19.4431 47.2133 17.604 45.4375 17.6041C44.0715 17.6041 42.9346 18.7015 42.4688 20.2327L40.0156 20.2327C39.0405 20.2327 38.25 19.2252 38.25 17.9824L38.25 12.4264C38.25 10.3873 36.7223 8.72218 34.875 8.72238C33.0277 8.72238 31.5314 10.3872 31.5312 12.4264L31.5312 14.7165C31.5312 15.9593 30.7408 16.9668 29.7656 16.9668L29.7656 16.9668C28.7905 16.9668 28 15.9593 28 14.7165L28 5.41664C28 2.41749 26.3479 0 24.3125 0Z'/%3E%3C/svg%3E">
+<title>OllaVox — LLM Voice Chat</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&display=swap');
 :root{
-  --bg-primary:#0b0f17;--bg-surface:rgba(22,28,40,.72);--bg-input:rgba(15,20,30,.8);
-  --text-primary:#e8edf7;--text-muted:#9aa7bd;--accent:#5b8cff;--accent-soft:rgba(91,140,255,.18);
-  --danger:#ff5d73;--ok:#37d67a;--border:rgba(255,255,255,.09);--radius:16px;
+  color-scheme:dark;
+  --bg-primary:#0b0f17;--surface:rgba(24,31,46,.62);--surface-solid:#141b29;--surface-2:rgba(255,255,255,.05);
+  --input:rgba(8,12,20,.55);--text-primary:#e8edf7;--text-muted:#93a1ba;--accent:#5b8cff;--accent-2:#9b7bff;
+  --accent-soft:color-mix(in srgb,var(--accent) 18%,transparent);--on-accent:#fff;
+  --danger:#ff5d73;--ok:#37d67a;--warn:#ffb020;--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);
+  --shadow:0 10px 40px rgba(0,0,0,.35);--radius:18px;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --blob-op:.35;--footer-h:120px;
 }
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text-primary);
-background:var(--bg-primary);overflow:hidden}
-#bgLayer{position:fixed;inset:0;background-size:cover;background-position:center;z-index:-2}
-#bgOverlay{position:fixed;inset:0;background:color-mix(in srgb,var(--bg-primary) 72%,transparent);backdrop-filter:blur(18px);z-index:-1}
-.app{display:flex;flex-direction:column;height:100vh}
-header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);
-background:var(--bg-surface);backdrop-filter:blur(14px)}
-.logo{display:flex;align-items:center;gap:8px;font-weight:750;letter-spacing:.2px}
-.logo span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent);color:#fff}
+[data-theme=oled]{--bg-primary:#000;--surface:rgba(20,20,24,.7);--surface-solid:#0b0b0e;--input:rgba(255,255,255,.04);--text-primary:#f2f2f2;--accent:#8f7bff;--accent-2:#ff6fd8;--blob-op:.22}
+[data-theme=slate]{color-scheme:light;--bg-primary:#eef1f7;--surface:rgba(255,255,255,.72);--surface-solid:#fff;--surface-2:rgba(20,30,50,.05);--input:rgba(255,255,255,.85);
+  --text-primary:#18202c;--text-muted:#5d6b82;--accent:#2f6bff;--accent-2:#8a5cff;--border:rgba(20,30,50,.1);--border-strong:rgba(20,30,50,.2);--shadow:0 10px 36px rgba(40,60,100,.15);--blob-op:.28}
+[data-theme=terminal]{--bg-primary:#04120a;--surface:rgba(8,28,16,.7);--surface-solid:#07200f;--text-primary:#c9ffd8;--text-muted:#7fbf95;--accent:#22c55e;--accent-2:#a3e635;--border:rgba(120,255,170,.14);--blob-op:.25}
+[data-theme=aurora]{--bg-primary:#0a0a1f;--surface:rgba(30,24,64,.55);--surface-solid:#16123a;--accent:#38e1c6;--accent-2:#a06bff;--on-accent:#04201b;--blob-op:.5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text-primary);background:var(--bg-primary);
+  overflow:hidden;transition:background .5s,color .3s;-webkit-font-smoothing:antialiased}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i-i{width:80px;height:80px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* background */
+.bg{position:fixed;inset:0;z-index:-3;overflow:hidden}
+.blob{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(80px);opacity:var(--blob-op);will-change:transform;transition:opacity .5s}
+.blob.b1{background:var(--accent);top:-20vmax;left:-15vmax;animation:drift1 24s ease-in-out infinite alternate}
+.blob.b2{background:var(--accent-2);bottom:-25vmax;right:-15vmax;animation:drift2 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vmax,12vmax) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-16vmax,-10vmax) scale(.9)}}
+#bgLayer{position:fixed;inset:0;background-size:cover;background-position:center;z-index:-2;transition:opacity .4s}
+#bgOverlay{position:fixed;inset:0;background:color-mix(in srgb,var(--bg-primary) 55%,transparent);z-index:-1}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:1100px;margin:0 auto;position:relative}
+/* controls */
 select,input,textarea,button{font:inherit;color:inherit}
-select,input[type=text],input[type=url],input[type=number],textarea{background:var(--bg-input);border:1px solid var(--border);
-border-radius:10px;padding:8px 10px;outline:none}
-select:focus,input:focus,textarea:focus{border-color:var(--accent)}
-button{border:1px solid var(--border);background:var(--bg-input);border-radius:10px;padding:8px 11px;cursor:pointer}
-button:hover{border-color:var(--accent)}
-button.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:650}
-button.icon{width:38px;padding:8px}
-#modelSelect{max-width:190px}
-.status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--danger)}
-.dot.ok{background:var(--ok)}.dot.warn{background:#ffb020}
-#ctxBadge{font-size:11px;border:1px solid var(--border);border-radius:999px;padding:3px 8px;color:var(--text-muted)}
-main{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
-.msg{max-width:min(760px,92%);padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border);
-background:var(--bg-surface);backdrop-filter:blur(12px);white-space:pre-wrap;word-break:break-word}
-.msg.user{align-self:flex-end;background:var(--accent-soft)}
+select,input[type=text],input[type=url],input[type=number],textarea{background:var(--input);border:1px solid var(--border);border-radius:12px;padding:9px 12px;outline:none;
+  transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select{appearance:none;padding-right:30px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2393a1ba' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+button{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .18s var(--spring),background .2s,border-color .2s,box-shadow .2s,color .2s}
+button:hover{border-color:var(--accent);background:var(--accent-soft)}
+button:active{transform:scale(.92)}
+button:focus-visible,.swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent;color:var(--on-accent);font-weight:650;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+button.primary:hover{filter:brightness(1.08)}
+button.icon{width:40px;height:40px;padding:0;border-radius:50%}
+button.danger:hover{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 18%,transparent)}
+button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+button.active.live{animation:pulse 1.6s infinite}
+button.off{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,transparent)}
+button .on-i{display:block}button .off-i{display:none}button.off .on-i{display:none}button.off .off-i{display:block}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+/* header */
+header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;margin:10px 10px 0;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:var(--shadow)}
+.logo{font-family:"Comic Relief",system-ui;font-weight:700; font-style: normal; display:flex;align-items:center;gap:9px;font-weight:760;letter-spacing:.2px;margin-right:auto}
+.logo span.mark svg{width:20px;height:20px}
+.logo span.mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--on-accent);background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+.logo-font{font-family:"Comic Relief",system-ui;font-weight:700; font-style: normal;}
+.ctrls{display:flex;align-items:center;gap:8px;order:3;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px}
+.ctrls::-webkit-scrollbar{display:none}
+.ctrls select{flex:none}#modelSelect{max-width:200px;min-width:0}
+#ctxBadge{font-size:11px;border:1px solid var(--border);border-radius:999px;padding:4px 10px;color:var(--text-muted);white-space:nowrap;background:var(--surface-2);font-variant-numeric:tabular-nums;flex:none}
+.status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-muted);padding:5px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--danger);transition:background .3s,box-shadow .3s}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:ping 2.4s infinite}.dot.warn{background:var(--warn)}.dot.danger{background:var(--danger)}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+.hbtns{display:flex;gap:6px}
+#themeBtn .moon{display:none}[data-theme=slate] #themeBtn .sun{display:none}[data-theme=slate] #themeBtn .moon{display:block}
+/* chat */
+.chatWrap{flex:1;min-height:0;position:relative}
+main{height:100%;overflow-y:auto;padding:20px 14px 24px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain;
+  mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px}
+.msg{display:flex;gap:10px;max-width:min(780px,94%);animation:msgIn .5s var(--spring) both;transform-origin:bottom left}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;transform-origin:bottom right}
 .msg.assistant{align-self:flex-start}
-.msg .meta{font-size:11px;color:var(--text-muted);margin-bottom:5px}
-.msg pre{background:rgba(0,0,0,.35);padding:10px;border-radius:10px;overflow:auto;font-size:13px}
-.msg code{background:rgba(0,0,0,.28);padding:1px 5px;border-radius:5px;font-family:ui-monospace,Consolas,monospace}
-.copy{float:right;font-size:11px;padding:3px 7px}
-#statusPill{position:fixed;left:50%;transform:translateX(-50%);bottom:108px;padding:6px 13px;border-radius:999px;
-background:var(--bg-surface);border:1px solid var(--border);font-size:12px;display:none;z-index:5}
-#statusPill.show{display:block}
-footer{padding:10px 14px 14px;border-top:1px solid var(--border);background:var(--bg-surface);backdrop-filter:blur(14px)}
-.inputRow{display:flex;gap:8px;align-items:flex-end}
-#prompt{flex:1;resize:none;max-height:150px;min-height:44px}
-.wave{display:flex;gap:3px;align-items:flex-end;height:22px}
-.wave i{width:3px;background:var(--accent);border-radius:2px;animation:w .9s infinite ease-in-out}
+@keyframes msgIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;margin-top:2px;border:1px solid var(--border)}
+.msg.assistant .avatar{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);border:0}
+.msg.user .avatar{background:var(--surface-2);color:var(--text-muted)}
+.bubble{min-width:0;padding:10px 14px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.msg.assistant .bubble{border-top-left-radius:6px}
+.msg.user .bubble{border-top-right-radius:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent-2) 22%,transparent));border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);margin-bottom:4px;min-height:22px}
+.meta .name{font-weight:650}.meta .time{opacity:.8}
+.copy{margin-left:auto;padding:3px 7px;font-size:11px;border-radius:8px;opacity:0;transition:opacity .2s,transform .18s var(--spring)}
+.copy svg{width:14px;height:14px}
+.bubble:hover .copy,.copy:focus-visible{opacity:1}
+@media (hover:none){.copy{opacity:.7}}
+.body{word-break:break-word;overflow-wrap:anywhere}
+.body p,.body ul,.body ol{margin:.3em 0}.body ul,.body ol{padding-left:1.3em}.body h4,.body h5{margin:.7em 0 .2em;font-size:1em}
+.body a{color:var(--accent)}
+.body code{background:var(--surface-2);padding:1px 6px;border-radius:6px;font:.88em ui-monospace,Consolas,monospace;border:1px solid var(--border)}
+.codeblock{margin:.6em 0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:rgba(0,0,0,.35)}
+[data-theme=slate] .codeblock{background:rgba(20,30,50,.06)}
+.codehead{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;font-size:11px;color:var(--text-muted);background:var(--surface-2)}
+.codehead button{padding:2px 8px;font-size:11px;border-radius:8px}
+.codeblock pre{margin:0;padding:10px 12px;overflow:auto;font-size:13px}
+.codeblock code{background:none;border:0;padding:0}
+.streaming .body>*:last-child::after,.streaming .body:empty::after{content:"";display:inline-block;width:7px;height:1.05em;margin-left:3px;vertical-align:text-bottom;border-radius:2px;background:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.typing{display:inline-flex;gap:5px;padding:6px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--text-muted);animation:bounce 1.2s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+.empty{margin:auto;text-align:center;max-width:520px;padding:20px;animation:msgIn .7s var(--ease) both}
+.empty .big{width:72px;height:72px;margin:0 auto 14px;border-radius:24px;display:grid;place-items:center;color:var(--on-accent);background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 12px 36px color-mix(in srgb,var(--accent) 45%,transparent);animation:float 4s ease-in-out infinite}
+.empty .big svg{width:34px;height:34px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.empty h2{margin:0 0 4px;font-size:22px}.empty p{margin:0 0 18px;color:var(--text-muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border-radius:999px;padding:8px 14px;font-size:13px;background:var(--surface);backdrop-filter:blur(10px)}
+.chip:hover{transform:translateY(-2px)}
+#scrollBtn{position:absolute;right:16px;bottom:10px;opacity:0;transform:translateY(10px) scale(.8);pointer-events:none;background:var(--surface-solid);box-shadow:var(--shadow);transition:opacity .25s,transform .3s var(--spring)}
+#scrollBtn.show{opacity:1;transform:none;pointer-events:auto}
+/* status pill */
+#statusPill{position:fixed;left:50%;bottom:calc(var(--footer-h) + 14px);transform:translate(-50%,16px) scale(.9);opacity:0;pointer-events:none;display:flex;align-items:center;gap:9px;
+  padding:7px 15px;border-radius:999px;background:var(--surface-solid);border:1px solid var(--border-strong);font-size:12.5px;box-shadow:var(--shadow);z-index:5;
+  transition:opacity .3s,transform .4s var(--spring),bottom .3s}
+#statusPill.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#statusPill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.3s infinite}
+#statusPill.processing-mode::before{background:var(--warn)}#statusPill.speaking-mode::before{background:var(--ok)}
+#statusPill.muted-mode::before{background:var(--danger);animation:none}
+/* composer */
+footer{margin:0 10px calc(10px + env(safe-area-inset-bottom))}
+.composer{border:1px solid var(--border);border-radius:22px;background:var(--surface);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  padding:8px 8px 8px 14px;box-shadow:var(--shadow);transition:border-color .25s,box-shadow .25s}
+.composer:focus-within{border-color:var(--accent);box-shadow:var(--shadow),0 0 0 3px var(--accent-soft)}
+#prompt{width:100%;resize:none;max-height:150px;min-height:28px;border:0;background:transparent;box-shadow:none!important;padding:6px 0;display:block}
+.toolbar{display:flex;align-items:center;gap:6px;margin-top:4px}
+.toolbar .sp{flex:1}
+.toolbar button.icon{width:38px;height:38px}
+#sendBtn{width:44px;height:44px;border-radius:50%;padding:0}
+#stopBtn{display:none}#stopBtn.show{display:inline-flex;animation:msgIn .3s var(--spring)}
+.notice{font-size:11px;color:var(--text-muted);margin:8px 6px 0;display:flex;gap:10px;align-items:center}
+.wave{display:flex;gap:3px;align-items:center;height:20px;flex:none}
+.wave i{width:3px;background:linear-gradient(var(--accent),var(--accent-2));border-radius:2px;animation:w .9s infinite ease-in-out}
 .wave.off i{animation:none;height:4px;opacity:.35}
 .wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
-@keyframes w{0%,100%{height:5px}50%{height:20px}}
-.notice{font-size:11px;color:var(--text-muted);margin-top:6px;display:flex;gap:8px;align-items:center}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;
-background:var(--bg-surface);border:1px solid var(--border);opacity:0;transition:.2s;z-index:20}
-#toast.show{opacity:1}
-#drawer{position:fixed;inset:0;display:none;z-index:30}
-#drawer.open{display:block}
-#drawer .scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
-#drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);overflow:auto;padding:18px;
-background:var(--bg-primary);border-left:1px solid var(--border)}
-.field{margin-bottom:13px}.field label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:5px}
-.row{display:flex;gap:8px}.row>*{flex:1}
-h3{margin:18px 0 8px;font-size:14px}h3:first-child{margin-top:0}
-.switch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}
-input[type=range]{width:100%}
-#corsTip{display:none;color:#ffb020;font-size:12px;margin-top:8px}
+@keyframes w{0%,100%{height:4px}50%{height:18px}}
+/* toasts */
+#toast{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;flex-direction:column;gap:8px;z-index:60;pointer-events:none;max-width:calc(100vw - 28px)}
+.toastItem{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface-solid);border:1px solid var(--border-strong);
+  box-shadow:var(--shadow);font-size:13.5px;position:relative;overflow:hidden;animation:toastIn .45s var(--spring) both}
+.toastItem.out{animation:toastOut .3s ease forwards}
+.toastItem::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.toastItem.ok::before{background:var(--ok)}.toastItem.warn::before{background:var(--warn)}.toastItem.err::before{background:var(--danger)}
+.toastItem::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accent);transform-origin:left;animation:timer 2.6s linear forwards;opacity:.7}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px) scale(.9)}}
+@keyframes timer{to{transform:scaleX(0)}}
+/* drawer */
+#drawer{position:fixed;inset:0;z-index:30;visibility:hidden;transition:visibility 0s .4s}
+#drawer.open{visibility:visible;transition:none}
+#drawer .scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);opacity:0;transition:opacity .35s}
+#drawer.open .scrim{opacity:1}
+#drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+  background:var(--surface-solid);border-left:1px solid var(--border);box-shadow:var(--shadow);transform:translateX(100%);transition:transform .45s var(--ease)}
+#drawer.open .panel{transform:none}
+.panelHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;position:sticky;top:0}
+.panelHead h2{margin:0;font-size:20px}
+.card{border:1px solid var(--border);border-radius:16px;padding:14px;margin:12px 0;background:var(--surface-2)}
+.card h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+.field{margin-bottom:13px}.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:5px}
+.field select,.field input[type=text],.field input[type=url],.field input[type=number],.field textarea{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
+.tgl{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:var(--border-strong);position:relative;cursor:pointer;flex:none;border:0;padding:0;transition:background .3s}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .35s var(--spring)}
+.tgl:checked{background:var(--accent)}.tgl:checked::after{transform:translateX(18px)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:100%;height:40px;border:1px solid var(--border);border-radius:12px;background:var(--input);padding:3px;cursor:pointer}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid transparent;background:var(--c);box-shadow:0 0 0 2px var(--border) inset}
+.swatch.sel{border-color:var(--text-primary);transform:scale(1.12)}
+.elinkbutton{color: var(--text-primary); text-decoration: none; border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .18s var(--spring),background .2s,border-color .2s,box-shadow .2s,color .2s}
+#corsTip{display:none;color:var(--warn);font-size:12px;margin-top:10px;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+/* mobile */
+@media (min-width:760px){.ctrls{order:0;width:auto;overflow:visible}header{flex-wrap:nowrap}}
+@media (max-width:560px){
+  header{margin:6px 6px 0;padding:8px 10px;border-radius:16px}
+  .status span#statusText{display:none}.status{padding:7px}
+  main{padding:16px 8px 20px;gap:14px}.msg{max-width:100%}.avatar{width:28px;height:28px}
+  footer{margin:0 6px calc(6px + env(safe-area-inset-bottom))}.notice span{display:none}
+  .toolbar button.icon{width:36px;height:36px}#toast{left:14px;right:14px}
+  input,select,textarea{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<script>
+  if (localStorage.getItem("ov_show_intro") === "false") {
+    document.documentElement.classList.add("ov-no-intro");
+  }
+</script>
+<style>
+  html.ov-no-intro #ov-intro-overlay {
+    display: none !important;
+  }
+
+  .unified-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.unified-status.is-connected {
+  background: rgba(91, 140, 255, 0.08);
+  border-color: rgba(91, 140, 255, 0.22);
+}
+
+#statusText,
+#ctxBadge {
+  transition: opacity 0.2s ease;
+}
+
+</style>
+<style>
+ :root {
+      --bg-base: #0b0f17;
+      --accent: var(--accent);
+      --accent-glow: var(--accent-2);
+      --accent-soft: rgba(91, 140, 255, 0.14);
+      --text-main: var(--text-primary);
+      --text-muted: #8b9bb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* ================= SPLASH OVERLAY ================= */
+    #ollavox-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-base);
+      overflow: hidden;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.65s;
+    }
+
+    #ollavox-splash.is-exiting {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Layer 1: Dynamic Aurora Mesh Gradient */
+    .aurora-layer {
+      position: absolute;
+      width: 140vmax;
+      height: 140vmax;
+      background:
+        radial-gradient(circle at 35% 40%, rgba(91, 140, 255, 0.18), transparent 45%),
+        radial-gradient(circle at 68% 60%, rgba(56, 189, 248, 0.12), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(129, 140, 248, 0.10), transparent 55%);
+      filter: blur(45px);
+      animation: auroraDrift 3.2s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      pointer-events: none;
+    }
+
+    /* Layer 2: Geometric Acoustic Rings & Dot Grid */
+    .geo-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .dot-matrix {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      background-image: radial-gradient(rgba(91, 140, 255, 0.22) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(circle, black 20%, transparent 70%);
+      -webkit-mask-image: radial-gradient(circle, black 20%, transparent 70%);
+      opacity: 0;
+      animation: matrixPulse 2.8s ease-out forwards;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(91, 140, 255, 0.28);
+      box-shadow: 0 0 24px rgba(91, 140, 255, 0.08);
+      opacity: 0;
+    }
+
+    .ring-1 {
+      width: 220px;
+      height: 220px;
+      animation: ringExpand 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+    }
+
+    .ring-2 {
+      width: 340px;
+      height: 340px;
+      border-style: dashed;
+      border-color: rgba(91, 140, 255, 0.18);
+      animation: ringExpandRotate 2.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+    }
+
+    /* Layer 3: Core Center Stage (Ad Safe-Zone) */
+    .center-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    #neural-wave {
+      width: 340px;
+      height: 84px;
+      margin-bottom: -14px;
+      filter: drop-shadow(0 0 12px var(--accent-glow));
+    }
+
+    /* Wordmark with Specular Light Sweep */
+    .wordmark-wrap {
+      position: relative;
+      overflow: hidden;
+      padding: 0.25rem 0.75rem;
+    }
+
+    .wordmark {
+      font-size: clamp(2.6rem, 6vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      animation: wordmarkReveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+      background: linear-gradient(
+        110deg,
+        #dce7ff 20%,
+        #ffffff 48%,
+        #5b8cff 52%,
+        #dce7ff 80%
+      );
+      background-size: 240% 100%;
+      background-position: 120% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .wordmark .vox {
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 0 28px rgba(91, 140, 255, 0.5);
+    }
+
+    .wordmark.sweep {
+      animation:
+        wordmarkReveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards,
+        lightSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) 0.85s forwards;
+    }
+
+    /* Subtitle */
+    .subtitle {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateY(6px);
+      animation: subtitleFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
+    }
+
+    .subtitle::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 10px;
+      vertical-align: middle;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: dotBlink 1s infinite alternate;
+    }
+
+    /* ================= KEYFRAMES ================= */
+    @keyframes auroraDrift {
+      0%   { transform: scale(0.85) rotate(-8deg); opacity: 0.4; }
+      50%  { transform: scale(1.05) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1.12) rotate(10deg); opacity: 0.75; }
+    }
+
+    @keyframes matrixPulse {
+      0%   { transform: scale(0.88); opacity: 0; }
+      40%  { opacity: 0.9; }
+      100% { transform: scale(1.06); opacity: 0.25; }
+    }
+
+    @keyframes ringExpand {
+      0%   { transform: scale(0.55); opacity: 0; }
+      35%  { opacity: 0.85; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    @keyframes ringExpandRotate {
+      0%   { transform: scale(0.65) rotate(0deg); opacity: 0; }
+      40%  { opacity: 0.65; }
+      100% { transform: scale(1.55) rotate(35deg); opacity: 0; }
+    }
+
+    @keyframes wordmarkReveal {
+      0% {
+        opacity: 0;
+        letter-spacing: 0.22em;
+        transform: translateY(10px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        letter-spacing: 0.04em;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes lightSweep {
+      0%   { background-position: 120% 0; }
+      100% { background-position: -60% 0; }
+    }
+
+    @keyframes subtitleFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes dotBlink {
+      from { opacity: 0.4; transform: scale(0.85); }
+      to   { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Demo Main App Placeholder */
+    #app-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      gap: 1rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #app-main.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .replay-btn {
+      padding: 0.65rem 1.25rem;
+      background: rgba(91, 140, 255, 0.14);
+      border: 1px solid rgba(91, 140, 255, 0.4);
+      color: #dce7ff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .replay-btn:hover {
+      background: rgba(91, 140, 255, 0.25);
+    }
+</style>
+<style>
+  .ollavox-logo-wrap {
+    margin-bottom: 0.75rem;
+    filter: drop-shadow(0 0 18px rgba(91, 140, 255, 0.45));
+  }
+
+  .ollavox-logo {
+    overflow: visible;
+  }
+
+  /* Bridge & Nodes Snap Outward */
+  .logo-bridge {
+    transform-origin: 120px 100px;
+    animation: bridgeExpand 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .logo-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: nodePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s forwards;
+  }
+
+  /* Vertical Bars Pulse Like Live Speech */
+  .logo-bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(0.12);
+    animation: barSpeak 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .bar-1 { animation-delay: 0.15s; }
+  .bar-2 { animation-delay: 0.28s; }
+  .bar-3 { animation-delay: 0.40s; }
+
+  @keyframes bridgeExpand {
+    0%   { transform: scaleX(0); opacity: 0; }
+    100% { transform: scaleX(1); opacity: 1; }
+  }
+
+  @keyframes nodePop {
+    0%   { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes barSpeak {
+    0%   { transform: scaleY(0.12); }
+    35%  { transform: scaleY(1.14); }
+    58%  { transform: scaleY(0.84); }
+    78%  { transform: scaleY(1.04); }
+    100% { transform: scaleY(1); }
+  }
 </style>
 </head>
 <body>
-  <div id="bgLayer"></div>
-  <div id="bgOverlay"></div>
-  <div class="app">
-    <header>
-      <div class="logo"><span>◉</span>OllaVox</div>
-      <select id="provider">
-        <option value="ollama">Ollama</option>
-        <option value="lmstudio">LM Studio</option>
-      </select>
-      <select id="modelSelect">
-        <option value="">Select model…</option>
-      </select>
-      <span id="ctxBadge">0 / 4096</span>
-      <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Disconnected</span></div>
-      <button id="settingsBtn" class="icon" title="Settings">
-        ⚙
-      </button>
-      <button id="exportMdBtn" type="button">
-        <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
-	<path d="M0 0h24v24H0z" fill="none" />
-	<path fill="currentColor" d="M10.975 21.95q-1.9-.2-3.537-1.062t-2.838-2.2t-1.887-3.063t-.688-3.65q0-3.875 2.563-6.712T11 2v2q-3.025.425-5 2.688t-1.975 5.287T6 17.263t4.975 2.687zm1-4.95L6.95 11.95l1.425-1.425l2.6 2.6V7h2v6.125l2.575-2.575L16.975 12zm1 4.95v-2q1.075-.15 2.063-.575t1.837-1.075l1.45 1.45q-1.175.925-2.525 1.488t-2.825.712m3.95-16.3Q16.05 5 15.063 4.575T13 4V2q1.475.15 2.825.713t2.5 1.487zm2.8 12.65l-1.4-1.425q.65-.85 1.05-1.837t.55-2.063h2.05q-.2 1.475-.75 2.838t-1.5 2.487m.2-7.325q-.15-1.075-.55-2.062t-1.05-1.838l1.4-1.425q.95 1.125 1.525 2.488t.725 2.837z" />
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 48.8114 43.8121"><path d="M24.3125 0C22.277-3.72741e-05 20.6562 2.41756 20.6562 5.41664L20.6562 21.0492C20.6562 22.292 19.8658 23.2995 18.8906 23.2995L18.8906 23.2995C17.9155 23.2995 17.125 22.292 17.125 21.0492L17.125 12.4264C17.125 10.3872 15.5973 8.72238 13.75 8.72238C11.9026 8.72218 10.4062 10.3873 10.4062 12.4264L10.4062 17.9824C10.4062 19.2252 9.61575 20.2327 8.64062 20.2327L6.1875 20.2327C5.72167 18.7015 4.5535 17.6041 3.1875 17.6041C1.41162 17.604 0 19.4431 0 21.7064L0 21.8657C7.94729e-05 24.1289 1.4117 25.968 3.1875 25.968C4.54075 25.968 5.68174 24.8877 6.15625 23.3792L8.64062 23.3792C9.61575 23.3792 10.4062 24.3867 10.4062 25.6295L10.4062 31.1855C10.4063 33.2248 11.9027 34.8497 13.75 34.8497C15.5974 34.8497 17.125 33.2246 17.125 31.1855L17.125 30.8868C17.125 29.644 17.9155 28.6365 18.8906 28.6365L18.8906 28.6365C19.8658 28.6365 20.6562 29.644 20.6562 30.8868L20.6562 38.1554C20.6562 41.1546 22.2771 43.6119 24.3125 43.6119C26.348 43.612 28 41.1545 28 38.1554L28 24.5143C28 23.2715 28.7905 22.264 29.7656 22.264L29.7656 22.264C30.7408 22.264 31.5312 23.2715 31.5312 24.5143L31.5312 31.1855C31.5312 33.2246 33.0277 34.8497 34.875 34.8497C36.7223 34.8497 38.2499 33.2248 38.25 31.1855L38.25 25.6295C38.25 24.3867 39.0405 23.3792 40.0156 23.3792L42.5 23.3792C42.9745 24.8877 44.0843 25.968 45.4375 25.968C47.2133 25.968 48.6563 24.1289 48.6562 21.8657L48.6562 21.7064C48.6562 19.4431 47.2133 17.604 45.4375 17.6041C44.0715 17.6041 42.9346 18.7015 42.4688 20.2327L40.0156 20.2327C39.0405 20.2327 38.25 19.2252 38.25 17.9824L38.25 12.4264C38.25 10.3873 36.7223 8.72218 34.875 8.72238C33.0277 8.72238 31.5314 10.3872 31.5312 12.4264L31.5312 14.7165C31.5312 15.9593 30.7408 16.9668 29.7656 16.9668L29.7656 16.9668C28.7905 16.9668 28 15.9593 28 14.7165L28 5.41664C28 2.41749 26.3479 0 24.3125 0Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-push" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/> <rect x="3" y="3" width="18" height="18" rx="4"/><rect x="10" y="6.5" width="4" height="7" rx="2"/><path d="M7.5 11.5a4.5 4.5 0 0 0 9 0M12 16v2"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.9-.8M5 11a7 7 0 0 0 11.5 5.3M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-vol-off" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0l-6-6m6 6l6-6"/></symbol>
 </svg>
-      </button>
-    </header>
-    <main id="chat"></main>
-    <div id="statusPill"></div>
-    <footer>
-      <div class="inputRow">
-        <button id="micBtn" class="icon" title="Push to talk">🎤</button>
-        <button id="continuousBtn" class="icon" title="Hands-free continuous listening">♾</button>
-        <textarea id="prompt" rows="1" placeholder="Message your local model…"></textarea>
-        <button id="sendBtn" class="primary">Send</button>
-        <button id="stopBtn" class="icon" title="Stop generation / speech">■</button>
-        <button id="muteBtn" class="icon" title="Mute AI voice">🔊</button>
-        <button id="micMuteBtn" title="Mute/Unmute Microphone">🎙️</button>
+
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div></div>
+<div id="bgLayer"></div>
+<div id="bgOverlay"></div>
+
+  <div id="ollavox-splash" aria-hidden="true">
+    <div class="aurora-layer"></div>
+    <div class="geo-layer">
+      <div class="dot-matrix"></div>
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+    </div>
+
+    <div class="center-stage">
+
+<div class="ollavox-logo-wrap" aria-hidden="true">
+  <svg class="ollavox-logo" viewBox="0 0 240 200" width="180" height="188">
+    <defs>
+      <filter id="neural-goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
+        <feColorMatrix
+          in="blur"
+          mode="matrix"
+          values="1 0 0 0 0  
+                  0 1 0 0 0  
+                  0 0 1 0 0  
+                  0 0 0 22 -14"
+          result="goo"
+        />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+
+      <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="60%" stop-color="#dce7ff" />
+        <stop offset="100%" stop-color="#5b8cff" />
+      </linearGradient>
+    </defs>
+
+    <g filter="url(#neural-goo)" fill="url(#logo-grad)">
+      <rect class="logo-bridge" x="26" y="92" width="188" height="16" rx="8" />
+      <circle class="logo-node node-left" cx="26" cy="100" r="18" />
+      <circle class="logo-node node-right" cx="214" cy="100" r="18" />
+      <rect class="logo-bar bar-1" x="62" y="42" width="26" height="116" rx="13" />
+      <rect class="logo-bar bar-2" x="107" y="14" width="26" height="172" rx="13" />
+      <rect class="logo-bar bar-3" x="152" y="42" width="26" height="116" rx="13" />
+    </g>
+  </svg>
+</div>
+
+  
+      
+      <div class="wordmark-wrap">
+        <h1 class="wordmark sweep logo-font">olla<span class="vox">Vox</span></h1>
       </div>
-      <div class="notice">
-        <div class="wave off" id="wave"><i></i><i></i><i></i><i></i></div><span id="headphoneNotice">Use headphones in
-          hands-free mode to avoid speaker-to-mic self-interruption.</span>
-      </div>
-    </footer>
+    <canvas id="neural-wave" width="680" height="168"></canvas>
+      <p class="subtitle">Initializing local neural voice...</p>
+    </div>
+    <audio id="ov-intro-audio" src="media/intro-v1.mp3" preload="auto"></audio>
   </div>
-  <div id="drawer">
-    <div class="scrim" id="drawerScrim"></div>
-    <div class="panel">
-      <div class="row">
-        <h3 style="flex:1">Settings</h3><button id="closeSettings">✕</button>
-      </div>
-      <h3>API & context</h3>
-      <div class="field"><label>Base URL</label><input id="baseUrl" type="url"></div>
-      <div class="field"><label>Temperature: <span id="tempVal"></span></label><input id="temperature" type="range"
-          min="0" max="2" step="0.05"></div>
-      <div class="field"><label>Context size (num_ctx)</label><select id="contextSize">
-          <option>2048</option>
-          <option>4096</option>
-          <option>8192</option>
-          <option>16384</option>
-          <option>32768</option>
-          <option value="custom">Custom…</option>
-        </select><input id="customContext" type="number" min="256" placeholder="Custom context size"
-          style="display:none;margin-top:6px;width:100%"></div>
-      <div id="corsTip">Local request blocked. For Ollama set <code>OLLAMA_ORIGINS="*"</code>; in LM Studio enable CORS
-        in
-        its server settings.</div>
-      <h3>System prompt</h3>
-      <div class="row" style="margin-bottom:7px"><button
-          data-persona="You are OllaVox, a concise, friendly voice assistant. Answer clearly and naturally. Keep your responses short and conversational, as if for an audio dialogue. No emojis.">Default</button><button
-          data-persona="You are a precise technical assistant. Prefer concise, accurate answers. Keep your responses short and conversational, as if for an audio dialogue. No emojis.">Technical</button><button
-          data-persona="You are a warm, encouraging creative partner. Keep your responses short and conversational, as if for an audio dialogue. No emojis.">Creative</button>
-      </div>
-      <textarea id="systemPrompt" rows="5"></textarea>
-      <h3>Voice & interruption</h3>
-      <div class="field"><label>Speech recognition</label><select id="sttEngine">
-          <option value="native">Native Web Speech API</option>
-          <option value="vosk">Offline Vosk-Browser</option>
-        </select></div>
-      <div class="field"><label>Vosk model (.zip) — optional local file</label><input id="voskModel" type="file"
-          accept=".zip"></div>
-      <div class="field"><label>TTS voice</label><select id="voiceSelect"></select></div>
-      <div class="field"><label>Speech rate: <span id="rateVal"></span></label><input id="speechRate" type="range"
-          min="0.5" max="2" step="0.05"></div>
-      <div class="switch"><span>Auto-barge-in on voice activity</span><input id="autoBargeIn" type="checkbox"></div>
-      <div class="field"><label>Custom stop commands (comma-separated)</label><input id="stopCommands" type="text">
-      </div>
-      <h3>Appearance</h3>
-      <div class="field"><label>Theme</label><select id="theme">
-          <option value="midnight">Midnight Dark</option>
-          <option value="oled">OLED Black</option>
-          <option value="slate">Slate Light</option>
-          <option value="terminal">Terminal Green</option>
-        </select></div>
-
-        <!-- Add inside your Settings drawer (e.g. under Appearance or a new History section) -->
-<h3>Chat History & Export</h3>
 
 
-<label>
-  <input type="checkbox" id="bgLogging"> Log dialogues in background
-</label>
-<div style="display:flex; gap:8px; margin-top:6px;">
-  <button id="exportAllLogsBtn" type="button">Download All Logs (.md)</button>
-  <button id="clearLogsBtn" type="button">Clear Logs</button>
+<div class="app">
+  <header>
+    <div id="settingsBtn" class="logo"><span class="mark"><svg class="i"><use href="#i-logo"/></svg></span>ollaVox</div>
+
+<div class="status unified-status" id="unifiedStatus" role="status" aria-live="polite">
+  <span id="statusDot" class="dot danger"></span>
+  <span id="statusText">Disconnected</span>
+  <span id="ctxBadge" style="display: none;">0 / 4096 tokens</span>
 </div>
 
 
-      <div class="field"><label>Custom background color</label><input id="bgColor" type="color"></div>
-      <div class="field"><label>Background image URL</label><input id="bgImage" type="url" placeholder="https://…">
-      </div>
-      <button id="resetPrefs" class="primary" style="width:100%">Reset to defaults</button>
-    </div>
+        <div class="hbtns">
+
+      <button id="exportMdBtn" class="icon" type="button" title="Export chat (.md)" aria-label="Export chat"><svg class="i"><use href="#i-download"/></svg></button>
   </div>
-  <div id="toast"></div>
+  </header>
+
+  <div class="chatWrap">
+    <main id="chat" aria-live="polite"></main>
+    <button id="scrollBtn" class="icon" type="button" aria-label="Scroll to latest"><svg class="i"><use href="#i-down"/></svg></button>
+  </div>
+
+  <div id="statusPill" role="status"></div>
+
+  <footer id="footer">
+    <div class="composer">
+      <textarea id="prompt" rows="1" placeholder="Text to your model…" aria-label="Message"></textarea>
+      <div class="toolbar">
+        <button id="micBtn" class="icon" type="button" title="Push to talk" aria-label="Push to talk"><svg class="i"><use href="#i-push"/></svg></button>
+        <button id="continuousBtn" class="icon" type="button" title="Hands-free continuous listening" aria-label="Hands-free mode"><svg class="i"><use href="#i-loop"/></svg></button>
+        <button id="micMuteBtn" class="icon" type="button" title="Mute / unmute microphone" aria-label="Mute microphone">
+          <svg class="i on-i"><use href="#i-mic"/></svg><svg class="i off-i"><use href="#i-mic-off"/></svg></button>
+        <button id="muteBtn" class="icon" type="button" title="Mute AI voice" aria-label="Mute AI voice">
+          <svg class="i on-i"><use href="#i-vol"/></svg><svg class="i off-i"><use href="#i-vol-off"/></svg></button>
+
+              <div class="notice">
+      <div class="wave off" id="wave"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+        <span class="sp"></span>
+        <button id="stopBtn" class="icon danger" type="button" title="Stop generation / speech" aria-label="Stop"><svg class="i"><use href="#i-stop"/></svg></button>
+
+        <button id="sendBtn" class="primary" type="button" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div id="drawer" aria-hidden="true">
+  <div class="scrim" id="drawerScrim"></div>
+  <aside class="panel" role="dialog" aria-label="Settings">
+    <div class="panelHead"><h2>Settings</h2><button id="closeSettings" class="icon" type="button" aria-label="Close settings"><svg class="i"><use href="#i-close"/></svg></button></div>
+
+
+    <section class="card">
+
+                   <div class="field">
+    <h3>User &amp; Name</h3>
+    <input id="userName" type="text" placeholder="Your name">
+  </div>
+          </section>
+
+    <section class="card">
+      <h3>Inference and model management server</h3>
+
+      <select id="provider" aria-label="Provider">
+        <option value="ollama">Ollama</option>
+        <option value="lmstudio">LM Studio</option>
+      </select>
+      <select id="modelSelect" aria-label="Model"><option value="">Select model…</option></select>
+ </section>
+
+    <section class="card">
+      <h3>API &amp; context</h3>
+
+      <label for="ollavox-lang-select" data-i18n="settings_language">Language</label>
+<select id="ollavox-lang-select">
+  <option value="en">English (EN)</option>
+  <option value="es">Español (ES)</option>
+  <option value="de">Deutsch (DE)</option>
+  <option value="fr">Français (FR)</option>
+  <option value="ru">Русский (RU)</option>
+  <option value="zh">中文 (ZH)</option>
+</select>
+
+
+      <div class="field"><label for="baseUrl">Base URL</label><input id="baseUrl" type="url"></div>
+      <div class="field"><label for="temperature">Temperature: <span id="tempVal"></span></label><input id="temperature" type="range" min="0" max="2" step="0.05"></div>
+      <div class="field"><label for="contextSize">Context size (num_ctx)</label><select id="contextSize">
+        <option>2048</option><option>4096</option><option>8192</option><option>16384</option><option>32768</option><option value="custom">Custom…</option></select>
+        <input id="customContext" type="number" min="256" placeholder="Custom context size" style="display:none;margin-top:8px"></div>
+      <div id="corsTip">Local request blocked. For Ollama set <code>OLLAMA_ORIGINS="*"</code>; in LM Studio enable CORS in its server settings.</div>
+    </section>
+
+    <section class="card">
+      <h3>System prompt</h3>
+      <div class="row" style="margin-bottom:10px"><button type="button" data-persona="You are OV, a concise, friendly voice assistant. Answer clearly and naturally. Keep your responses short and conversational, as if for an audio dialogue. No emojis.">Default</button><button type="button" data-persona="You are a precise technical assistant. Prefer concise, accurate answers. Keep your responses short and conversational, as if for an audio dialogue. No emojis.">Technical</button><button type="button" data-persona="You are a warm, encouraging creative partner. Keep your responses short and conversational, as if for an audio dialogue. No emojis.">Creative</button></div>
+      <textarea id="systemPrompt" rows="5" style="width:100%" aria-label="System prompt"></textarea>
+    </section>
+
+    <section class="card">
+      <h3>Voice &amp; interruption</h3>
+      <div class="field"><label for="sttEngine">Speech recognition</label><select id="sttEngine"><option value="native">Native Web Speech API</option><option value="vosk">Offline Vosk-Browser</option></select></div>
+      <div class="field"><label for="voskModel">Vosk model (.zip) — optional local file</label><input id="voskModel" type="file" accept=".zip"></div>
+      <div class="field"><label for="voiceSelect">TTS voice</label><select id="voiceSelect"></select></div>
+      <div class="field"><label for="speechRate">Speech rate: <span id="rateVal"></span></label><input id="speechRate" type="range" min="0.5" max="2" step="0.05"></div>
+      <label class="switch"><span>Auto-barge-in on voice activity</span><input class="tgl" id="autoBargeIn" type="checkbox"></label>
+      <div class="field"><label for="stopCommands">Custom stop commands (comma-separated)</label><input id="stopCommands" type="text"></div>
+    </section>
+
+    <section class="card">
+      <h3>Chat history &amp; export</h3>
+      <label class="switch"><span>Log dialogues in background</span><input class="tgl" id="bgLogging" type="checkbox"></label>
+      <div class="row" style="margin-top:8px">
+        <button id="exportAllLogsBtn" type="button">Download all logs (.md)</button>
+        <button id="clearLogsBtn" class="danger" type="button">Clear logs</button>
+      </div>
+    </section>
+
+              
+    <section class="card">
+
+      <h3>Appearance</h3>
+       <button id="themeBtn" class="icon" type="button" title="Toggle light / dark" aria-label="Toggle light or dark theme">
+        <svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg>
+      </button>
+      <div class="field"><label for="theme">Theme</label><select id="theme">
+       
+        <option value="auto">Auto (follow system)</option>
+        <option value="midnight">Midnight Dark</option>
+        <option value="oled">OLED Black</option>
+        <option value="aurora">Aurora</option>
+        <option value="slate">Slate Light</option>
+        <option value="terminal">Terminal Green</option>
+      </select></div>
+      <div class="field"><label>Accent color</label>
+        <div class="swatches" id="swatches">
+          <button type="button" class="swatch" data-accent="" style="--c:conic-gradient(#5b8cff,#9b7bff,#ff5fa2,#ff9f43,#22c55e,#5b8cff)" aria-label="Theme default"></button>
+          <button type="button" class="swatch" data-accent="#5b8cff" style="--c:#5b8cff" aria-label="Blue"></button>
+          <button type="button" class="swatch" data-accent="#8f7bff" style="--c:#8f7bff" aria-label="Violet"></button>
+          <button type="button" class="swatch" data-accent="#ff5fa2" style="--c:#ff5fa2" aria-label="Pink"></button>
+          <button type="button" class="swatch" data-accent="#ff9f43" style="--c:#ff9f43" aria-label="Orange"></button>
+          <button type="button" class="swatch" data-accent="#22c55e" style="--c:#22c55e" aria-label="Green"></button>
+        </div></div>
+      <label class="switch"><span>Notification sounds</span><input class="tgl" id="sfx" type="checkbox"></label>
+      <div class="field"><label for="sfxVolume">Sound volume: <span id="sfxVal"></span></label><input id="sfxVolume" type="range" min="0" max="1" step="0.05"></div>
+      <div class="row" style="margin-bottom:12px"><button id="sfxTest" type="button">Preview sounds</button></div>
+      <label class="switch"><span>Animated background</span><input class="tgl" id="animBg" type="checkbox"></label>
+      <div class="field"><label for="bgColor">Custom background color</label><input id="bgColor" type="color" value="#0b0f17"></div>
+      <div class="field"><label for="bgImage">Background image URL</label><input id="bgImage" type="url" placeholder="https://…"></div>
+       <hr>
+       <label class="switch"><span>Show startup intro</span><input class="tgl" id="ov-setting-show-intro" type="checkbox" checked></label>
+    </section>
+
+    <section class="card">
+      <h3>About</h3>
+      <div class="row" style="margin-bottom:10px">
+        <a class="elinkbutton" href="https://github.com/AI-Agentic-Applications/ollaVox" target="_blank">App Source</a>
+      </div>
+    </section>
+
+    <button id="resetPrefs" class="primary" type="button" style="width:100%;height:44px">Reset to defaults</button>
+  </aside>
+</div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+
+
+const LANG_CONFIG = {
+    en: { bcp47: "en-US", prefix: "en", promptHint: "Respond naturally in English." },
+    ru: { bcp47: "ru-RU", prefix: "ru", promptHint: "Отвечай естественно и кратко на русском языке." },
+    es: { bcp47: "es-ES", prefix: "es", promptHint: "Responde de forma natural y concisa en español." },
+    de: { bcp47: "de-DE", prefix: "de", promptHint: "Antworte natürlich und präzise auf Deutsch." },
+    fr: { bcp47: "fr-FR", prefix: "fr", promptHint: "Réponds naturellement et brièvement en français." },
+    zh: { bcp47: "zh-CN", prefix: "zh", promptHint: "请用自然简练的中文回答。" }
+};
+
+function isIntroEnabled() {
+    const direct = localStorage.getItem("ollavox_show_intro");
+    if (direct !== null) return direct !== "false";
+    try {
+        const prefs = JSON.parse(localStorage.getItem("vanillavox_prefs") || "{}");
+        if (typeof prefs.showIntro === "boolean") return prefs.showIntro;
+    } catch (_) {}
+    return true;
+}
+
+
+</script>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+const ico = n => '<svg class="i"><use href="#i-' + n + '"/></svg>';
 const DEFAULTS = {
     provider: "ollama", baseUrl: "http://localhost:11434", model: "", temperature: .7, contextSize: 4096,
-    systemPrompt: "You are OllaVox, a concise, friendly voice assistant. Answer clearly and naturally.", sttEngine: "native",
+    systemPrompt: "You are OV, a concise, friendly voice assistant. Answer clearly and naturally.", 
+     language: "en", // <-- NEW: "en", "ru", "es", "de", "fr", "zh"
+    sttEngine: "native",
     voice: "", speechRate: 1, autoBargeIn: true, stopCommands: "stop, cancel, hold on, never mind, quiet, pause",
-    theme: "midnight", bgColor: "#0b0f17", bgImage: "", voskModelName: "",
-    bgLogging: false // <-- Add this
+    theme: "auto", bgColor: "", accent: "", animBg: true, sfx: true, sfxVolume: .5, bgImage: "", voskModelName: "", bgLogging: false, userName: "",
+    showIntro: true,
 };
-// const state = {
-//     messages: [], prefs: { ...DEFAULTS }, listening: false, continuous: false, generating: false, speaking: false,
-//     abortController: null, recognition: null, vosk: null, voskRecognizer: null, audioContext: null, processor: null, ttsQueue: "", muted: false, pendingTurn: "", turnTimer: null, echoGuardUntil: 0, lastSpoken: "",
-//     sessionId: new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") // e.g., "2026-11-30-05-00-00"
-// };
-
 const state = {
     messages: [], prefs: { ...DEFAULTS }, listening: false, continuous: false, generating: false, speaking: false,
     abortController: null, recognition: null, vosk: null, voskRecognizer: null, audioContext: null, processor: null,
-    ttsQueue: "", muted: false, micMuted: false, // <-- Add micMuted
-    pendingTurn: "", turnTimer: null, echoGuardUntil: 0, lastSpoken: "",
+    ttsQueue: "", muted: false, micMuted: false, pendingTurn: "", turnTimer: null, echoGuardUntil: 0, lastSpoken: "",
     sessionId: new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")
 };
 
-
+const SoundFX = {
+    ctx: null,
+    PRESETS: {
+        info:  [[660, 0, .09, "sine"], [880, .08, .12, "sine"]],
+        ok:    [[523, 0, .09, "sine"], [659, .08, .09, "sine"], [784, .16, .18, "sine"]],
+        warn:  [[440, 0, .12, "triangle"], [370, .13, .18, "triangle"]],
+        err:   [[220, 0, .14, "square"], [165, .15, .24, "square"]],
+        send:  [[600, 0, .06, "sine"], [900, .05, .09, "sine"]],
+        receive: [[784, 0, .08, "sine"], [1047, .08, .16, "sine"]],
+        micOn: [[500, 0, .07, "sine"], [750, .07, .12, "sine"]],
+        micOff:[[750, 0, .07, "sine"], [500, .07, .12, "sine"]]
+    },
+    get() {
+        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; this.ctx = new AC(); }
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => { });
+        return this.ctx;
+    },
+    play(name) {
+        if (!state.prefs.sfx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const notes = this.PRESETS[name]; if (!notes) return;
+        try {
+            const c = this.get(); if (!c) return;
+            const vol = Math.max(0, Math.min(1, Number(state.prefs.sfxVolume))) * .25, t0 = c.currentTime + .01;
+            notes.forEach(([f, at, dur, type]) => {
+                const o = c.createOscillator(), g = c.createGain();
+                o.type = type; o.frequency.value = f;
+                g.gain.setValueAtTime(0.0001, t0 + at);
+                g.gain.exponentialRampToValueAtTime(Math.max(vol, .0002), t0 + at + .015);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+                o.connect(g); g.connect(c.destination);
+                o.start(t0 + at); o.stop(t0 + at + dur + .03);
+            });
+        } catch (e) { }
+    }
+};
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => SoundFX.get(), { once: true, passive: true }));
 
 const PreferencesManager = {
     load() { try { state.prefs = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("vanillavox_prefs") || "{}") } } catch (e) { state.prefs = { ...DEFAULTS } } },
     save() { localStorage.setItem("vanillavox_prefs", JSON.stringify(state.prefs)) },
-    reset() { state.prefs = { ...DEFAULTS }; this.save(); location.reload() }
+    reset() { state.prefs = { ...DEFAULTS }; this.save(); localStorage.setItem("ollavox_show_intro", "true"); location.reload() }
 };
-
 
 const ChatLogger = {
     STORAGE_KEY: "ollavox_bg_logs",
-
     toMarkdown(messages = state.messages, meta = {}) {
         if (!messages.length) return "";
         const date = meta.date || new Date().toLocaleString();
         const model = meta.model || state.prefs.model || "Unknown";
-        let md = `# OllaVox Chat Log\n- **Date:** ${date}\n- **Model:** ${model}\n\n---\n\n`;
-
-        for (const m of messages) {
-            const speaker = m.role === "user" ? "You" : "Assistant";
-            md += `### ${speaker}\n${m.content.trim()}\n\n`;
-        }
+        let md = `# ollaVox Chat Log\n- **Date:** ${date}\n- **Model:** ${model}\n\n---\n\n`;
+        for (const m of messages) md += `### ${m.role === "user" ? "You" : "Assistant"}\n${m.content.trim()}\n\n`;
         return md;
     },
-
     downloadMarkdown(mdText, filename) {
-        if (!mdText) {
-            UIRenderer.toast("Nothing to export");
-            return;
-        }
+        if (!mdText) { UIRenderer.toast("Nothing to export", "warn"); return; }
         const blob = new Blob([mdText], { type: "text/markdown;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = filename || `ollavox-${state.sessionId}.md`;
-        a.click();
+        a.href = url; a.download = filename || `ollavox-${state.sessionId}.md`; a.click();
         URL.revokeObjectURL(url);
-        UIRenderer.toast("Exported Markdown");
+        UIRenderer.toast("Exported Markdown", "ok");
     },
-
-    exportCurrent() {
-        const md = this.toMarkdown(state.messages);
-        this.downloadMarkdown(md, `ollavox-chat-${state.sessionId}.md`);
-    },
-
+    exportCurrent() { this.downloadMarkdown(this.toMarkdown(state.messages), `ollavox-chat-${state.sessionId}.md`); },
     recordTurn() {
         if (!state.prefs.bgLogging || !state.messages.length) return;
         try {
-            const allLogs = JSON.parse(localStorage.getItem(this.STORAGE_KEY) || "{}");
-            allLogs[state.sessionId] = {
-                updatedAt: new Date().toLocaleString(),
-                model: state.prefs.model,
-                messages: state.messages
-            };
-            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(allLogs));
-        } catch (e) {
-            console.warn("Background log failed (storage quota?):", e);
-        }
+            const all = JSON.parse(localStorage.getItem(this.STORAGE_KEY) || "{}");
+            all[state.sessionId] = { updatedAt: new Date().toLocaleString(), model: state.prefs.model, messages: state.messages };
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(all));
+        } catch (e) { console.warn("Background log failed (storage quota?):", e); }
     },
-
     exportAllBackgroundLogs() {
         try {
-            const allLogs = JSON.parse(localStorage.getItem(this.STORAGE_KEY) || "{}");
-            const sessions = Object.entries(allLogs);
-            if (!sessions.length) {
-                UIRenderer.toast("No background logs found");
-                return;
-            }
-            const combined = sessions
-                .map(([id, data]) => this.toMarkdown(data.messages, { date: data.updatedAt, model: data.model }))
-                .join("\n---\n\n");
+            const sessions = Object.entries(JSON.parse(localStorage.getItem(this.STORAGE_KEY) || "{}"));
+            if (!sessions.length) { UIRenderer.toast("No background logs found", "warn"); return; }
+            const combined = sessions.map(([id, d]) => this.toMarkdown(d.messages, { date: d.updatedAt, model: d.model })).join("\n---\n\n");
             this.downloadMarkdown(combined, `ollavox-all-logs-${new Date().toISOString().slice(0, 10)}.md`);
-        } catch (e) {
-            UIRenderer.toast("Failed to read logs");
-        }
+        } catch (e) { UIRenderer.toast("Failed to read logs", "err"); }
     },
-
-    clearBackgroundLogs() {
-        localStorage.removeItem(this.STORAGE_KEY);
-        UIRenderer.toast("Background logs cleared");
-    }
+    clearBackgroundLogs() { localStorage.removeItem(this.STORAGE_KEY); UIRenderer.toast("Background logs cleared", "ok"); }
 };
-
-
 
 const ContextManager = {
     estimate(t) { return Math.ceil((t || "").length / 4) },
-    total() { return this.estimate(state.prefs.systemPrompt) + state.messages.reduce((n, m) => n + this.estimate(m.content), 0) },
+    systemContent() {
+        const cfg = LANG_CONFIG[state.prefs.language] || LANG_CONFIG.en;
+        // r.lang = cfg.bcp47;
+        const user = state.prefs.userName ? ` The user's name is ${state.prefs.userName}.` : "";
+        return `${state.prefs.systemPrompt} ${cfg.promptHint}${user}`;
+    },
+    total() { return this.estimate(this.systemContent()) + state.messages.reduce((n, m) => n + this.estimate(m.content), 0) },
     trim(limit) {
-        const sys = { role: "system", content: state.prefs.systemPrompt };
+        const sys = { role: "system", content: this.systemContent() };
         let budget = Math.max(256, limit) - this.estimate(sys.content) - 64;
         const kept = [];
         for (let i = state.messages.length - 1; i >= 0 && budget > 0; i--) {
@@ -308,9 +956,11 @@ const ContextManager = {
         return [sys, ...kept];
     }
 };
+
 const APIClient = {
-    endpoint() { return state.prefs.provider === "ollama" ? state.prefs.baseUrl.replace(/\/+$/, "") + "/api/chat" : state.prefs.baseUrl.replace(/\/+$/, "") + "/v1/chat/completions" },
-    modelsEndpoint() { return state.prefs.provider === "ollama" ? state.prefs.baseUrl.replace(/\/+$/, "") + "/api/tags" : state.prefs.baseUrl.replace(/\/+$/, "") + "/v1/models" },
+    base() { return state.prefs.baseUrl.replace(/\/+$/, "") },
+    endpoint() { return this.base() + (state.prefs.provider === "ollama" ? "/api/chat" : "/v1/chat/completions") },
+    modelsEndpoint() { return this.base() + (state.prefs.provider === "ollama" ? "/api/tags" : "/v1/models") },
     async models() {
         const r = await fetch(this.modelsEndpoint(), { method: "GET" });
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -330,7 +980,9 @@ const APIClient = {
             buf += dec.decode(value, { stream: true });
             const lines = buf.split("\n"); buf = lines.pop();
             for (const line of lines) {
-                const s = line.trim(); if (!s) continue;
+                let s = line.trim(); if (!s) continue;
+                if (s.startsWith("data:")) s = s.slice(5).trim();
+                if (s === "[DONE]") continue;
                 try {
                     const j = JSON.parse(s);
                     const tok = state.prefs.provider === "ollama" ? (j.message?.content || "") : (j.choices?.[0]?.delta?.content || "");
@@ -340,78 +992,121 @@ const APIClient = {
         }
     }
 };
+
 const MarkdownParser = {
     esc(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])) },
+    inline(s) {
+        return s.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+            .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>")
+            .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    },
     render(t) {
+        const blocks = [];
         let s = this.esc(t);
-        s = s.replace(/```(\w*)\n([\s\S]*?)```/g, (m, l, c) => '<pre><code>' + c + '</code></pre>');
-        s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-        s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
-        return s;
+        const stash = (lang, code) => { blocks.push('<div class="codeblock"><div class="codehead"><span>' + (lang || "code") + '</span><button type="button" class="code-copy">Copy</button></div><pre><code>' + code + '</code></pre></div>'); return "\u0000" + (blocks.length - 1) + "\u0000"; };
+        s = s.replace(/```(\w*)\n([\s\S]*?)```/g, (m, l, c) => stash(l, c));
+        s = s.replace(/```(\w*)\n([\s\S]*)$/, (m, l, c) => stash(l, c));
+        const out = []; let list = null, para = [];
+        const flushP = () => { if (para.length) { out.push("<p>" + para.join("<br>") + "</p>"); para = []; } };
+        const flushL = () => { if (list) { out.push("</" + list + ">"); list = null; } };
+        for (const line of s.split("\n")) {
+            let m;
+            if (/^\u0000\d+\u0000$/.test(line.trim())) { flushP(); flushL(); out.push(line.trim()); }
+            else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { flushP(); if (list !== "ul") { flushL(); out.push("<ul>"); list = "ul"; } out.push("<li>" + this.inline(m[1]) + "</li>"); }
+            else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { flushP(); if (list !== "ol") { flushL(); out.push("<ol>"); list = "ol"; } out.push("<li>" + this.inline(m[1]) + "</li>"); }
+            else if ((m = line.match(/^#{1,6}\s+(.*)/))) { flushP(); flushL(); out.push("<h4>" + this.inline(m[1]) + "</h4>"); }
+            else if (!line.trim()) { flushP(); flushL(); }
+            else { flushL(); para.push(this.inline(line)); }
+        }
+        flushP(); flushL();
+        return out.join("").replace(/\u0000(\d+)\u0000/g, (m, i) => blocks[+i]);
     },
     plain(t) { return t.replace(/```[\s\S]*?```/g, " code block ").replace(/[#*_`>]/g, "").replace(/\[(.*?)\]\(.*?\)/g, "$1") }
 };
-const UIRenderer = {
-    add(role, text) {
-        const d = document.createElement("div"); d.className = "msg " + role;
-        d.innerHTML = '<div class="meta">' + (role === "user" ? "You" : "Assistant") + '</div><div class="body"></div>';
-        d.querySelector(".body").innerHTML = MarkdownParser.render(text);
-        if (role === "assistant") {
-            const b = document.createElement("button"); b.className = "copy"; b.textContent = "Copy";
-            b.onclick = () => { navigator.clipboard.writeText(text); UIRenderer.toast("Copied") }; d.prepend(b);
-        }
-        $("chat").appendChild(d); $("chat").scrollTop = $("chat").scrollHeight; return d;
-    },
-    update(el, text) { el.querySelector(".body").innerHTML = MarkdownParser.render(text); $("chat").scrollTop = $("chat").scrollHeight },
 
-    
+const UIRenderer = {
+    nearBottom() { const c = $("chat"); return c.scrollHeight - c.scrollTop - c.clientHeight < 140 },
+    scroll(smooth) { const c = $("chat"); c.scrollTo({ top: c.scrollHeight, behavior: smooth ? "smooth" : "auto" }) },
+    time() { return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) },
+    empty() {
+        const d = document.createElement("div"); d.className = "empty"; d.id = "emptyState";
+        d.innerHTML = '<div class="big">' + ico("logo") + '</div><h2 class="logo-font">Hi, I\'m OV</h2><p>Chat or talk with your preferred model. Use headphones in hands-free mode to avoid speaker-to-mic self-interruption.</p><div class="chips"></div>';
+        ["Explain how local LLMs work", "Give me a quick morning routine", "Help me debug some JavaScript", "Tell me a short story"].forEach(t => {
+            const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.onclick = () => App.send(t); d.querySelector(".chips").appendChild(b);
+        });
+        $("chat").appendChild(d);
+    },
+    add(role, text) {
+        $("emptyState")?.remove();
+        const d = document.createElement("div"); d.className = "msg " + role;
+        d.innerHTML = '<div class="avatar">' + (role === "user" ? "You" : ico("logo")) + '</div><div class="bubble"><div class="meta"><span class="name">' +
+            (role === "user" ? "You" : "Assistant") + '</span><span class="time">' + this.time() + '</span><button type="button" class="copy" title="Copy" aria-label="Copy message">' + ico("copy") + '</button></div><div class="body"></div></div>';
+        d._text = text || "";
+        d.querySelector(".copy").onclick = () => { navigator.clipboard?.writeText(d._text); UIRenderer.toast("Copied", "ok") };
+        if (text) d.querySelector(".body").innerHTML = MarkdownParser.render(text);
+        else { d.classList.add("streaming"); d.querySelector(".body").innerHTML = '<span class="typing"><i></i><i></i><i></i></span>'; }
+        $("chat").appendChild(d); this.scroll(true); return d;
+    },
+    update(el, text) {
+        const stick = this.nearBottom();
+        el._text = text;
+        el.querySelector(".body").innerHTML = text ? MarkdownParser.render(text) : '<span class="typing"><i></i><i></i><i></i></span>';
+        if (stick) this.scroll(false);
+    },
+    finish(el, text) { el.classList.remove("streaming"); if (text !== undefined && !text) el.querySelector(".body").innerHTML = ""; },
     pill(text) {
         const p = $("statusPill");
-        if (!text) {
-            p.classList.remove("show");
-            return;
+        p.className = text ? "show" : "";
+        if (text) {
+            p.textContent = text;
+            if (/Listening/.test(text)) p.classList.add("listening-mode");
+            if (/Thinking/.test(text)) p.classList.add("processing-mode");
+            if (/Speaking/.test(text)) p.classList.add("speaking-mode");
+            if (/Muted/.test(text)) p.classList.add("muted-mode");
         }
-        // A class based on the type of action for styling if desired
-        p.textContent = text;
-        p.classList.add("show");
-        
-        // Optional: Add specific classes for different behaviors
-        if (text.includes("Listening")) p.classList.add("listening-mode");
-        if (text.includes("Thinking")) p.classList.add("processing-mode");
-        if (text.includes("Speaking")) p.classList.add("speaking-mode");
+        $("stopBtn").classList.toggle("show", !!text && !/Listening|Muted/.test(text));
+        $("micBtn").classList.toggle("active", state.listening && !state.continuous);
+        $("micBtn").classList.toggle("live", state.listening && !state.continuous);
+        $("continuousBtn").classList.toggle("active", state.continuous);
+        $("continuousBtn").classList.toggle("live", state.continuous);
     },
+    toast(t, type) {
+        const box = $("toast"), x = document.createElement("div");
+        x.className = "toastItem " + (type || "info"); x.textContent = t; box.appendChild(x);
+        SoundFX.play(type || "info");
+        while (box.children.length > 3) box.firstChild.remove();
+        setTimeout(() => { x.classList.add("out"); setTimeout(() => x.remove(), 300) }, 2600);
+    },
+    // badge() { $("ctxBadge").textContent = ContextManager.total() + " / " + (Number(state.prefs.contextSize) || 4096) + " tokens" },
+    // status(cls, text) { $("statusDot").className = "dot " + cls; $("statusText").textContent = text }
+        badge() { $("ctxBadge").textContent = ContextManager.total() + " / " + (Number(state.prefs.contextSize) || 4096) + " tokens" },
+    status(cls, text) {
+        const dot = $("statusDot");
+        const label = $("statusText");
+        const badge = $("ctxBadge");
+        const wrap = $("unifiedStatus");
 
-    toast(t) { const x = $("toast"); x.textContent = t; x.classList.add("show"); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove("show"), 1800) },
-    badge() { $("ctxBadge").textContent = ContextManager.total() + " / " + (Number(state.prefs.contextSize) || 4096) + " tokens" },
-    status(cls, text) { $("statusDot").className = "dot " + cls; $("statusText").textContent = text }
+        dot.className = "dot " + cls;
+        label.textContent = text;
+
+        const isConnected = cls === "ok";
+        if (wrap) wrap.classList.toggle("is-connected", isConnected);
+        if (label) label.style.display = isConnected ? "none" : "inline";
+        if (badge) badge.style.display = isConnected ? "inline" : "none";
+    }
 };
+
 const BargeInController = {
     interrupt() {
         window.speechSynthesis.cancel();
-        state.speaking = false;
-        state.ttsQueue = "";
-        
-        if (state.abortController) {
-            state.abortController.abort();
-            state.abortController = null;
-        }
-        
+        state.speaking = false; state.ttsQueue = "";
+        if (state.abortController) { state.abortController.abort(); state.abortController = null; }
         state.generating = false;
-        clearTimeout(state.turnTimer);
-        state.pendingTurn = "";
-        
-        // Clear the status pill immediately to show we've stopped processing
-        UIRenderer.pill("");
+        clearTimeout(state.turnTimer); state.pendingTurn = "";
+        UIRenderer.pill(state.listening ? (state.continuous ? "Listening continuously" : "Listening") : "");
         UIRenderer.status("warn", "Interrupted");
-
-        // This timeout handles the visual feedback for the status text
-        setTimeout(() => {
-            if (!state.listening) {
-                UIRenderer.status(state.prefs.model ? "ok" : "warn", state.prefs.model ? "Ready" : "Disconnected");
-            }
-        }, 900);
+        setTimeout(() => { if (!state.listening) UIRenderer.status(state.prefs.model ? "ok" : "warn", state.prefs.model ? "Ready" : "Disconnected"); }, 900);
     },
-
     isStopCommand(t) {
         const norm = t.trim().toLowerCase().replace(/[.,!?]/g, "").replace(/\s+/g, " ");
         const stops = state.prefs.stopCommands.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -419,237 +1114,155 @@ const BargeInController = {
     }
 };
 
-
 const SpeechEngine = {
     voices() { return window.speechSynthesis?.getVoices?.() || []; },
     toggleMicMute() {
-    state.micMuted = !state.micMuted;
-    const btn = $("micMuteBtn");
-    if (btn) {
-        btn.textContent = state.micMuted ? "🎙️🚫" : "🎙️";
-        btn.classList.toggle("muted", state.micMuted);
-    }
-
-    if (state.micMuted) {
-        clearTimeout(state.turnTimer);
-        state.pendingTurn = "";
-        $("prompt").value = "";
-        $("wave")?.classList.add("off");
-        if (state.listening) UIRenderer.pill("Mic Muted");
-        UIRenderer.toast("Microphone muted");
-    } else {
-        if (state.listening) {
-            $("wave")?.classList.remove("off");
-            UIRenderer.pill(state.continuous ? "Listening continuously" : "Listening");
+        state.micMuted = !state.micMuted;
+        $("micMuteBtn").classList.toggle("off", state.micMuted);
+        if (state.micMuted) {
+            clearTimeout(state.turnTimer); state.pendingTurn = ""; $("prompt").value = "";
+            $("wave")?.classList.add("off");
+            if (state.listening) UIRenderer.pill("Mic Muted");
+            UIRenderer.toast("Microphone muted", "warn");
+        } else {
+            if (state.listening) { $("wave")?.classList.remove("off"); UIRenderer.pill(state.continuous ? "Listening continuously" : "Listening"); }
+            UIRenderer.toast("Microphone unmuted", "ok");
         }
-        UIRenderer.toast("Microphone unmuted");
-    }
-},
-    populateVoices() {
+    },
+        populateVoices() {
         const sel = $("voiceSelect");
-        sel.innerHTML = '<option value="">System default</option>';
-        this.voices().forEach(v => {
+        const langPrefix = (LANG_CONFIG[state.prefs.language] || LANG_CONFIG.en).prefix;
+        const allVoices = this.voices();
+        // Prioritize voices matching the selected language, fallback to all voices
+        const matched = allVoices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+        const list = matched.length ? matched : allVoices;
+
+        sel.innerHTML = '<option value="">System default (' + langPrefix.toUpperCase() + ')</option>';
+        list.forEach(v => {
             const o = document.createElement("option");
             o.value = v.name;
             o.textContent = v.name + " (" + v.lang + ")";
             sel.appendChild(o);
         });
-        if (state.prefs.voice) sel.value = state.prefs.voice;
+        if (state.prefs.voice && list.some(v => v.name === state.prefs.voice)) {
+            sel.value = state.prefs.voice;
+        } else {
+            state.prefs.voice = "";
+        }
     },
+    // Unicode-safe normalization (preserves Cyrillic, CJK, accented Latin, etc.)
     normalize(t) {
-        return (t || "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+        return (t || "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
     },
-    isEchoGuardActive() {
-        return state.speaking || window.speechSynthesis.speaking || window.speechSynthesis.pending || Date.now() < state.echoGuardUntil;
-    },
+
+    // normalize(t) { return (t || "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim(); },
+    isEchoGuardActive() { return state.speaking || window.speechSynthesis.speaking || window.speechSynthesis.pending || Date.now() < state.echoGuardUntil; },
     isEcho(t) {
-        const heard = this.normalize(t);
-        const spoken = this.normalize(state.lastSpoken);
+        const heard = this.normalize(t), spoken = this.normalize(state.lastSpoken);
         if (!heard || !spoken || !this.isEchoGuardActive()) return false;
-
-        // 1. Direct substring match (e.g. mic caught a fragment of TTS output)
         if (heard.length >= 4 && spoken.includes(heard)) return true;
-
-        // 2. Word overlap ratio based on HEARD words (not total spoken words)
-        const aw = heard.split(" ").filter(w => w.length > 2);
-        const bw = new Set(spoken.split(" "));
-        if (aw.length === 0) return true; // Ignore tiny 1-2 letter mic glitches during echo guard
-
-        const overlap = aw.filter(w => bw.has(w)).length;
-        return (overlap / aw.length) >= 0.45; // 45%+ word match with recent TTS = self-echo
+        const aw = heard.split(" ").filter(w => w.length > 2), bw = new Set(spoken.split(" "));
+        if (aw.length === 0) return true;
+        return (aw.filter(w => bw.has(w)).length / aw.length) >= 0.45;
     },
     queueTurn(text) {
-        if (this.isEcho(text)) {
-            UIRenderer.toast("Ignored self-echo");
-            return;
-        }
+        if (this.isEcho(text)) { UIRenderer.toast("Ignored self-echo"); return; }
         state.pendingTurn = (state.pendingTurn ? state.pendingTurn + " " : "") + text;
         clearTimeout(state.turnTimer);
         state.turnTimer = setTimeout(() => {
-            const turn = state.pendingTurn.trim();
-            state.pendingTurn = "";
+            const turn = state.pendingTurn.trim(); state.pendingTurn = "";
             if (!turn || this.isEcho(turn)) return;
-
             if (this.isEchoGuardActive() || state.generating) {
-                if (!state.prefs.autoBargeIn) {
-                    UIRenderer.toast("Waiting for assistant to finish");
-                    return;
-                }
+                if (!state.prefs.autoBargeIn) { UIRenderer.toast("Waiting for assistant to finish"); return; }
                 BargeInController.interrupt();
                 setTimeout(() => App.send(turn), 180);
-            } else {
-                App.send(turn);
-            }
+            } else App.send(turn);
         }, 1100);
     },
     speak(text) {
         const cleanText = MarkdownParser.plain(text).trim();
         if (state.muted || !cleanText || !("speechSynthesis" in window)) return;
-
         const u = new SpeechSynthesisUtterance(cleanText);
         const v = this.voices().find(x => x.name === state.prefs.voice);
         if (v) u.voice = v;
         u.rate = Number(state.prefs.speechRate) || 1;
-
         state.lastSpoken = ((state.lastSpoken || "") + " " + cleanText).slice(-800);
         state.echoGuardUntil = Date.now() + Math.max(3500, cleanText.length * 90);
-
-        u.onstart = () => {
-            state.speaking = true;
-            UIRenderer.pill("Speaking..."); // Ensure it says "Speaking..."
-        };
-
-        const finishUtterance = () => {
+        u.onstart = () => { state.speaking = true; UIRenderer.pill("Speaking..."); };
+        const fin = () => {
             if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-                state.speaking = false;
-                state.echoGuardUntil = Date.now() + 1200;
-                // Only clear the pill if we aren't currently generating a new turn
-                if (!state.generating) {
-                    UIRenderer.pill("");
-                }
+                state.speaking = false; state.echoGuardUntil = Date.now() + 1200;
+                if (!state.generating) UIRenderer.pill(state.listening ? (state.continuous ? "Listening continuously" : "Listening") : "");
             }
         };
-
-        u.onend = finishUtterance;
-        u.onerror = finishUtterance;
+        u.onend = fin; u.onerror = fin;
         speechSynthesis.speak(u);
     },
     flushTTS(full) {
         const parts = full.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
         const speakable = parts.slice(0, -1).join(" ");
-        if (speakable) {
-            this.speak(speakable);
-            return parts[parts.length - 1];
-        }
+        if (speakable) { this.speak(speakable); return parts[parts.length - 1]; }
         return full;
     },
     nativeSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
     startNative(continuous) {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { UIRenderer.toast("Native speech recognition unavailable; use Vosk"); return false; }
+
+        if (!SR) { UIRenderer.toast("Native speech recognition unavailable; use Vosk", "warn"); return false; }
         this.stop();
         const r = new SR();
-        state.recognition = r;
-        r.continuous = continuous;
-        r.interimResults = true;
-        r.lang = navigator.language || "en-US";
-
+        state.recognition = r; r.continuous = continuous; r.interimResults = true; 
+        // r.lang = navigator.language || "en-US";
+        const cfg = LANG_CONFIG[state.prefs.language] || LANG_CONFIG.en;
+        r.lang = cfg.bcp47;
         r.onresult = e => {
             if (state.micMuted) return;
             let interim = "", final = "";
             for (let i = e.resultIndex; i < e.results.length; i++) {
                 const res = e.results[i];
-                if (res.isFinal) final += res[0].transcript;
-                else interim += res[0].transcript;
+                if (res.isFinal) final += res[0].transcript; else interim += res[0].transcript;
             }
-
-            const guardActive = SpeechEngine.isEchoGuardActive();
-
-            // While AI is speaking (or within the 1.2s echo cooldown):
-            if (guardActive) {
+            if (SpeechEngine.isEchoGuardActive()) {
                 $("prompt").value = "";
                 const candidate = (final || interim).trim();
                 if (!candidate) return;
-
-                // Always allow explicit stop commands (e.g., "stop", "quiet")
-                if (BargeInController.isStopCommand(candidate)) {
-                    BargeInController.interrupt();
-                    UIRenderer.toast("Interrupted");
-                    return;
-                }
-
-                // If autoBargeIn is OFF, or if the words match what the AI is saying, drop completely
-                if (!state.prefs.autoBargeIn || SpeechEngine.isEcho(candidate)) {
-                    return;
-                }
-
-                // Only allow barge-in on a finalized non-echo phrase of 2+ words
-                if (final && candidate.split(/\s+/).length >= 2) {
-                    BargeInController.interrupt();
-                    SpeechEngine.queueTurn(candidate);
-                }
+                if (BargeInController.isStopCommand(candidate)) { BargeInController.interrupt(); UIRenderer.toast("Interrupted"); return; }
+                if (!state.prefs.autoBargeIn || SpeechEngine.isEcho(candidate)) return;
+                if (final && candidate.split(/\s+/).length >= 2) { BargeInController.interrupt(); SpeechEngine.queueTurn(candidate); }
                 return;
             }
-
-            // Normal listening state (AI is silent)
             if (interim) {
                 $("prompt").value = interim;
-                if (state.prefs.autoBargeIn && state.generating && !SpeechEngine.isEcho(interim) && interim.trim().split(/\s+/).length >= 2) {
-                    BargeInController.interrupt();
-                }
+                if (state.prefs.autoBargeIn && state.generating && !SpeechEngine.isEcho(interim) && interim.trim().split(/\s+/).length >= 2) BargeInController.interrupt();
             }
             if (final) {
-                const text = final.trim();
-                $("prompt").value = "";
+                const text = final.trim(); $("prompt").value = "";
                 if (!text) return;
-                if (BargeInController.isStopCommand(text)) {
-                    BargeInController.interrupt();
-                    UIRenderer.toast("Interrupted");
-                    return;
-                }
-                if (SpeechEngine.isEcho(text)) {
-                    UIRenderer.toast("Ignored possible microphone echo");
-                    return;
-                }
+                if (BargeInController.isStopCommand(text)) { BargeInController.interrupt(); UIRenderer.toast("Interrupted"); return; }
+                if (SpeechEngine.isEcho(text)) { UIRenderer.toast("Ignored possible microphone echo"); return; }
                 SpeechEngine.queueTurn(text);
             }
         };
-
-        r.onerror = e => { if (e.error !== "no-speech") UIRenderer.toast("Mic error: " + e.error); };
+        r.onerror = e => { if (e.error !== "no-speech") UIRenderer.toast("Mic error: " + e.error, "err"); };
         r.onend = () => {
             if (state.continuous) setTimeout(() => { try { r.start(); } catch (e) { } }, 150);
-            else { state.listening = false; UIRenderer.pill(""); $("wave").classList.add("off"); }
+            else { state.listening = false; UIRenderer.pill(state.speaking ? "Speaking..." : ""); $("wave").classList.add("off"); }
         };
         try {
             r.start();
-            state.listening = true;
+            state.listening = true; state.continuous = !!continuous; SoundFX.play("micOn");
             UIRenderer.pill(state.micMuted ? "Mic Muted" : (continuous ? "Listening continuously" : "Listening"));
             if (!state.micMuted) $("wave").classList.remove("off");
             return true;
-        } catch (e) {
-            UIRenderer.toast("Could not start microphone");
-            return false;
-        }
+        } catch (e) { UIRenderer.toast("Could not start microphone", "err"); return false; }
     },
     async startVosk(continuous) {
         if (typeof Vosk === "undefined") {
             try {
-                await new Promise((res, rej) => {
-                    const s = document.createElement("script");
-                    s.src = "./vosk.js";
-                    s.onload = res;
-                    s.onerror = rej;
-                    document.head.appendChild(s);
-                });
-            } catch (e) {
-                UIRenderer.toast("Load local vosk.js beside index.html, then select a model .zip");
-                return false;
-            }
+                await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "./vosk.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+            } catch (e) { UIRenderer.toast("Load local vosk.js beside this file, then select a model .zip", "warn"); return false; }
         }
-        if (!state.voskModel) {
-            UIRenderer.toast("Choose a local Vosk model .zip in Settings");
-            return false;
-        }
+        if (!state.voskModel) { UIRenderer.toast("Choose a local Vosk model .zip in Settings", "warn"); return false; }
         try {
             if (!state.vosk) {
                 const model = await Vosk.createModel(state.voskModel);
@@ -659,40 +1272,24 @@ const SpeechEngine = {
                 const source = state.audioContext.createMediaStreamSource(stream);
                 state.processor = state.audioContext.createScriptProcessor(4096, 1, 1);
                 state.voskRecognizer = new model.KaldiRecognizer(16000);
-
                 state.voskRecognizer.on("result", e => {
                     const text = (e.result?.text || "").trim();
                     if (!text) return;
-                    if (BargeInController.isStopCommand(text)) {
-                        BargeInController.interrupt();
-                        UIRenderer.toast("Interrupted");
-                        return;
-                    }
-                    if (SpeechEngine.isEcho(text)) {
-                        UIRenderer.toast("Ignored possible microphone echo");
-                        return;
-                    }
+                    if (BargeInController.isStopCommand(text)) { BargeInController.interrupt(); UIRenderer.toast("Interrupted"); return; }
+                    if (SpeechEngine.isEcho(text)) { UIRenderer.toast("Ignored possible microphone echo"); return; }
                     if (SpeechEngine.isEchoGuardActive() && !state.prefs.autoBargeIn) return;
                     SpeechEngine.queueTurn(text);
                 });
-
                 state.voskRecognizer.on("partialresult", e => {
                     const t = (e.result?.partial || "").trim();
                     if (SpeechEngine.isEchoGuardActive()) {
                         $("prompt").value = "";
-                        if (t && BargeInController.isStopCommand(t)) {
-                            BargeInController.interrupt();
-                            UIRenderer.toast("Interrupted");
-                        }
+                        if (t && BargeInController.isStopCommand(t)) { BargeInController.interrupt(); UIRenderer.toast("Interrupted"); }
                         return;
                     }
                     $("prompt").value = t;
-                    if (t && state.prefs.autoBargeIn && state.generating && !SpeechEngine.isEcho(t)) {
-                        BargeInController.interrupt();
-                    }
+                    if (t && state.prefs.autoBargeIn && state.generating && !SpeechEngine.isEcho(t)) BargeInController.interrupt();
                 });
-
-                // Gate raw audio frames sent to Vosk if echo guard is active and autoBargeIn is disabled
                 state.processor.onaudioprocess = ev => {
                     if (state.micMuted) return;
                     if (SpeechEngine.isEchoGuardActive() && !state.prefs.autoBargeIn) return;
@@ -701,178 +1298,406 @@ const SpeechEngine = {
                 source.connect(state.processor);
                 state.processor.connect(state.audioContext.destination);
             }
-            state.listening = true;
-            state.continuous = continuous;
+            state.listening = true; state.continuous = continuous;
             UIRenderer.pill(continuous ? "Listening continuously" : "Listening");
             $("wave").classList.remove("off");
             return true;
-        } catch (e) {
-            UIRenderer.toast("Vosk initialization failed");
-            return false;
-        }
+        } catch (e) { UIRenderer.toast("Vosk initialization failed", "err"); return false; }
     },
     stop() {
+        if (state.listening) SoundFX.play("micOff");
         try { state.recognition?.stop() } catch (e) { }
         try { state.voskRecognizer?.removeAllListeners?.() } catch (e) { }
-        state.listening = false; state.continuous = false; UIRenderer.pill(""); $("wave").classList.add("off");
+        state.listening = false; state.continuous = false;
+        UIRenderer.pill(state.speaking ? "Speaking..." : ""); $("wave").classList.add("off");
     }
 };
+
 const App = {
     async refreshModels() {
         UIRenderer.status("warn", "Connecting…");
         try {
             const models = await APIClient.models(); const sel = $("modelSelect"); sel.innerHTML = "";
-            if (!models.length) { sel.innerHTML = '<option value="">No models found</option>' }
+            if (!models.length) sel.innerHTML = '<option value="">No models found</option>';
             models.forEach(m => { const o = document.createElement("option"); o.value = m; o.textContent = m; sel.appendChild(o) });
             if (state.prefs.model && models.includes(state.prefs.model)) sel.value = state.prefs.model;
             else if (models[0]) { sel.value = models[0]; state.prefs.model = models[0]; PreferencesManager.save() }
-            UIRenderer.status("ok", "Connected");
+            UIRenderer.status("ok", "Connected"); 
+            $("corsTip").style.display = "none";
+            UIRenderer.toast("Connected · " + models.length + " model" + (models.length === 1 ? "" : "s"), "ok");
         } catch (e) {
             UIRenderer.status("danger", "Disconnected"); $("corsTip").style.display = "block";
+            UIRenderer.toast("Can't reach " + state.prefs.baseUrl, "err");
         }
     },
     async send(text) {
-     text = (text || $("prompt").value).trim(); 
+        text = (typeof text === "string" ? text : $("prompt").value).trim();
         if (!text) return;
-        if (!state.prefs.model) {
-            UIRenderer.toast("Select a model first"); 
-            return;
-        }
-
-        if (state.generating) {
-            BargeInController.interrupt();
-            await new Promise(r => setTimeout(r, 100));
-        }
-
-        $("prompt").value = "";
+        if (!state.prefs.model) { UIRenderer.toast("Select a model first", "warn"); return; }
+        if (state.generating) { BargeInController.interrupt(); await new Promise(r => setTimeout(r, 100)); }
+        $("prompt").value = ""; $("prompt").style.height = "auto";
         state.messages.push({ role: "user", content: text });
         ChatLogger.recordTurn();
-
-        const userEl = UIRenderer.add("user", text);
+        UIRenderer.add("user", text); SoundFX.play("send");
         const aiEl = UIRenderer.add("assistant", "");
-        
-        // UI FEEDBACK: Show "Processing"
         state.generating = true;
-        UIRenderer.pill("Thinking..."); 
+        UIRenderer.pill("Thinking...");
         UIRenderer.badge();
-
         let full = "", pending = "";
         try {
             await APIClient.stream(ContextManager.trim(Number(state.prefs.contextSize) || 4096), tok => {
-                full += tok;
-                pending += tok;
-                // This is where the text turns into speech. 
-                // We keep the pill as "Thinking..." until it actually starts speaking.
+                full += tok; pending += tok;
                 pending = SpeechEngine.flushTTS(pending);
                 UIRenderer.update(aiEl, full);
             });
-
-            if (pending.trim()) {
-                // UI FEEDBACK: Switch from Thinking to Speaking
-                UIRenderer.pill("Speaking..."); 
-                SpeechEngine.speak(pending);
-            }
-
+            if (pending.trim()) { UIRenderer.pill("Speaking..."); SpeechEngine.speak(pending); }
             state.messages.push({ role: "assistant", content: full });
             ChatLogger.recordTurn();
+            SoundFX.play("receive");
         } catch (e) {
             if (e.name !== "AbortError") {
                 UIRenderer.update(aiEl, full + "\n\n**Error:** " + e.message);
-                UIRenderer.toast("Request failed");
+                UIRenderer.toast("Request failed", "err");
             } else if (full.trim()) {
                 state.messages.push({ role: "assistant", content: full + " [interrupted]" });
                 ChatLogger.recordTurn();
             }
         } finally {
-            state.generating = false;
-            state.abortController = null;
-            // If we are currently speaking, keep the pill active, otherwise clear it.
-            if (!state.speaking) {
-                UIRenderer.pill("");
-            } else {
-                // If we are still speaking (but not generating), ensure it says Speaking
-                UIRenderer.pill("Speaking...");
-            }
+            UIRenderer.finish(aiEl, full);
+            state.generating = false; state.abortController = null;
+            UIRenderer.pill(state.speaking ? "Speaking..." : (state.listening ? (state.continuous ? "Listening continuously" : "Listening") : ""));
             UIRenderer.badge();
-        };
-
+        }
+    },
+    resolvedTheme() {
+        const t = state.prefs.theme;
+        if (t === "auto") return matchMedia("(prefers-color-scheme: light)").matches ? "slate" : "midnight";
+        return t;
     },
     applyTheme() {
-        const themes = {
-            midnight: { "--bg-primary": "#0b0f17", "--text-primary": "#e8edf7", "--accent": "#5b8cff" },
-            oled: { "--bg-primary": "#000000", "--text-primary": "#f2f2f2", "--accent": "#8f7bff" },
-            slate: { "--bg-primary": "#eef1f6", "--text-primary": "#18202c", "--accent": "#2f6bff" },
-            terminal: { "--bg-primary": "#04120a", "--text-primary": "#c9ffd8", "--accent": "#22c55e" }
-        };
-        const t = themes[state.prefs.theme] || themes.midnight;
-        Object.entries(t).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
-        document.documentElement.style.setProperty("--bg-primary", state.prefs.bgColor || t["--bg-primary"]);
-        $("bgLayer").style.backgroundImage = state.prefs.bgImage ? 'url("' + state.prefs.bgImage + '")' : "none";
+        const root = document.documentElement, p = state.prefs, th = this.resolvedTheme();
+        root.dataset.theme = th;
+        root.style.removeProperty("--bg-primary"); root.style.removeProperty("--accent");
+        if (p.bgColor) root.style.setProperty("--bg-primary", p.bgColor);
+        if (p.accent) root.style.setProperty("--accent", p.accent);
+        document.querySelectorAll(".blob").forEach(b => b.style.animationPlayState = p.animBg ? "running" : "paused");
+        document.querySelector(".bg").style.display = p.animBg ? "block" : "none";
+        $("bgLayer").style.backgroundImage = p.bgImage ? 'url("' + p.bgImage.replace(/"/g, "") + '")' : "none";
+        document.querySelectorAll(".swatch").forEach(s => s.classList.toggle("sel", s.dataset.accent === (p.accent || "")));
+        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--bg-primary").trim() || "#0b0f17";
     },
     bind() {
         const save = () => { PreferencesManager.save(); App.applyTheme(); UIRenderer.badge() };
+        matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { if (state.prefs.theme === "auto") App.applyTheme() });
         $("provider").onchange = e => { state.prefs.provider = e.target.value; state.prefs.baseUrl = e.target.value === "ollama" ? "http://localhost:11434" : "http://localhost:1234"; $("baseUrl").value = state.prefs.baseUrl; save(); App.refreshModels() };
         $("modelSelect").onchange = e => { state.prefs.model = e.target.value; save() };
         $("baseUrl").onchange = e => { state.prefs.baseUrl = e.target.value.trim(); save(); App.refreshModels() };
-        $("temperature").oninput = e => { state.prefs.temperature = Number(e.target.value); $("tempVal").textContent = Number(e.target.value).toFixed(2) + "x"; save() };
-        $("contextSize").onchange = e => { if (e.target.value === "custom") { $("customContext").style.display = "block" } else { state.prefs.contextSize = Number(e.target.value); $("customContext").style.display = "none"; save() } };
+        $("temperature").oninput = e => { state.prefs.temperature = Number(e.target.value); $("tempVal").textContent = Number(e.target.value).toFixed(2); save() };
+        $("contextSize").onchange = e => { if (e.target.value === "custom") $("customContext").style.display = "block"; else { state.prefs.contextSize = Number(e.target.value); $("customContext").style.display = "none"; save() } };
         $("customContext").oninput = e => { state.prefs.contextSize = Number(e.target.value) || 4096; save() };
-        $("systemPrompt").oninput = e => { state.prefs.systemPrompt = e.target.value; save(); UIRenderer.badge() };
-        document.querySelectorAll("[data-persona]").forEach(b => b.onclick = () => { state.prefs.systemPrompt = b.dataset.persona; $("systemPrompt").value = b.dataset.persona; save(); UIRenderer.badge() });
+        $("systemPrompt").oninput = e => { state.prefs.systemPrompt = e.target.value; save() };
+        document.querySelectorAll("[data-persona]").forEach(b => b.onclick = () => { state.prefs.systemPrompt = b.dataset.persona; $("systemPrompt").value = b.dataset.persona; save(); UIRenderer.toast("Persona applied", "ok") });
         $("sttEngine").onchange = e => { state.prefs.sttEngine = e.target.value; save() };
-        $("voskModel").onchange = e => { state.voskModel = e.target.files[0]; state.prefs.voskModelName = state.voskModel?.name || ""; save(); UIRenderer.toast("Vosk model selected") };
+        $("voskModel").onchange = e => { state.voskModel = e.target.files[0]; state.prefs.voskModelName = state.voskModel?.name || ""; save(); UIRenderer.toast("Vosk model selected", "ok") };
         $("voiceSelect").onchange = e => { state.prefs.voice = e.target.value; save() };
         $("speechRate").oninput = e => { state.prefs.speechRate = Number(e.target.value); $("rateVal").textContent = Number(e.target.value).toFixed(2) + "x"; save() };
         $("autoBargeIn").onchange = e => { state.prefs.autoBargeIn = e.target.checked; save() };
         $("stopCommands").oninput = e => { state.prefs.stopCommands = e.target.value; save() };
         $("theme").onchange = e => { state.prefs.theme = e.target.value; save() };
+        $("themeBtn").onclick = () => { state.prefs.theme = App.resolvedTheme() === "slate" ? "midnight" : "slate"; state.prefs.bgColor = ""; $("theme").value = state.prefs.theme; save() };
+        $("sfx").onchange = e => { state.prefs.sfx = e.target.checked; save(); SoundFX.play("ok") };
+        $("sfxVolume").oninput = e => { state.prefs.sfxVolume = Number(e.target.value); $("sfxVal").textContent = Math.round(e.target.value * 100) + "%"; save() };
+        $("sfxVolume").onchange = () => SoundFX.play("info");
+        $("sfxTest").onclick = () => ["info", "ok", "warn", "err"].forEach((n, i) => setTimeout(() => SoundFX.play(n), i * 650));
+        $("animBg").onchange = e => { state.prefs.animBg = e.target.checked; save() };
         $("bgColor").oninput = e => { state.prefs.bgColor = e.target.value; save() };
         $("bgImage").onchange = e => { state.prefs.bgImage = e.target.value.trim(); save() };
+        document.querySelectorAll(".swatch").forEach(s => s.onclick = () => { state.prefs.accent = s.dataset.accent; save() });
         $("resetPrefs").onclick = () => PreferencesManager.reset();
-        $("settingsBtn").onclick = () => $("drawer").classList.add("open");
-        $("closeSettings").onclick = $("drawerScrim").onclick = () => $("drawer").classList.remove("open");
+        const openDrawer = o => { $("drawer").classList.toggle("open", o); $("drawer").setAttribute("aria-hidden", String(!o)); };
+        $("settingsBtn").onclick = () => openDrawer(true);
+        $("statusText").onclick = () => openDrawer(true);
+        $("closeSettings").onclick = $("drawerScrim").onclick = () => openDrawer(false);
+        document.addEventListener("keydown", e => { if (e.key === "Escape") openDrawer(false) });
         $("sendBtn").onclick = () => App.send();
-        $("prompt").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); App.send() } };
+        $("prompt").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); App.send() } };
         $("prompt").oninput = e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 150) + "px" };
-        // ---
         $("exportMdBtn").onclick = () => ChatLogger.exportCurrent();
-        $("bgLogging").onchange = e => {
-        state.prefs.bgLogging = e.target.checked;
-        save();
-        if (e.target.checked) ChatLogger.recordTurn(); // Immediately snapshot current chat if enabled mid-session
-        };
+        $("bgLogging").onchange = e => { state.prefs.bgLogging = e.target.checked; save(); if (e.target.checked) ChatLogger.recordTurn() };
         $("exportAllLogsBtn").onclick = () => ChatLogger.exportAllBackgroundLogs();
         $("clearLogsBtn").onclick = () => ChatLogger.clearBackgroundLogs();
-
-        // At bottom of script where prefs are restored to UI:
-        $("bgLogging").checked = !!p.bgLogging;
-        // ---
         $("stopBtn").onclick = () => BargeInController.interrupt();
-        $("muteBtn").onclick = () => { state.muted = !state.muted; if (state.muted) speechSynthesis.cancel(); $("muteBtn").textContent = state.muted ? "🔇" : "🔊"; UIRenderer.toast(state.muted ? "AI voice muted" : "AI voice unmuted") };
+        $("muteBtn").onclick = () => { state.muted = !state.muted; if (state.muted) speechSynthesis.cancel(); $("muteBtn").classList.toggle("off", state.muted); UIRenderer.toast(state.muted ? "AI voice muted" : "AI voice unmuted", state.muted ? "warn" : "ok") };
         $("micMuteBtn").onclick = () => SpeechEngine.toggleMicMute();
         $("micBtn").onclick = () => {
             if (state.listening) { SpeechEngine.stop(); return }
             const ok = state.prefs.sttEngine === "vosk" ? SpeechEngine.startVosk(false) : SpeechEngine.startNative(false);
-            if (!ok && state.prefs.sttEngine === "native") UIRenderer.toast("Switch to Offline Vosk-Browser in Settings");
+            if (!ok && state.prefs.sttEngine === "native") UIRenderer.toast("Switch to Offline Vosk-Browser in Settings", "warn");
         };
         $("continuousBtn").onclick = () => {
             if (state.continuous) { SpeechEngine.stop(); return }
             const ok = state.prefs.sttEngine === "vosk" ? SpeechEngine.startVosk(true) : SpeechEngine.startNative(true);
-            if (ok) UIRenderer.toast("Hands-free mode on — use headphones");
+            if (ok) UIRenderer.toast("Hands-free mode on — use headphones", "ok");
         };
+        $("chat").addEventListener("click", e => {
+            const b = e.target.closest(".code-copy"); if (!b) return;
+            navigator.clipboard?.writeText(b.closest(".codeblock").querySelector("code").textContent);
+            b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400);
+        });
+        $("chat").addEventListener("scroll", () => $("scrollBtn").classList.toggle("show", !UIRenderer.nearBottom()), { passive: true });
+        $("scrollBtn").onclick = () => UIRenderer.scroll(true);
+        $("ollavox-lang-select").onchange = e => {
+            state.prefs.language = e.target.value;
+            state.prefs.voice = ""; // Reset TTS voice so it picks the new language default
+            SpeechEngine.populateVoices();
+            if (state.listening && state.prefs.sttEngine === "native") {
+                const wasCont = state.continuous;
+                SpeechEngine.startNative(wasCont); // Restart STT immediately with new r.lang
+            }
+            save();
+            UIRenderer.toast("Language: " + e.target.value.toUpperCase(), "ok");
+        };
+        $("userName").oninput = e => { state.prefs.userName = e.target.value; save(); };
+        new ResizeObserver(() => document.documentElement.style.setProperty("--footer-h", $("footer").offsetHeight + "px")).observe($("footer"));
         window.addEventListener("beforeunload", () => { try { state.recognition?.stop() } catch (e) { } speechSynthesis.cancel() });
+        const showIntroCb = $("ov-setting-show-intro");
+if (showIntroCb) {
+    showIntroCb.onchange = e => {
+        const enabled = e.target.checked;
+        state.prefs.showIntro = enabled;
+        localStorage.setItem("ollavox_show_intro", String(enabled));
+        save();
+    };
+}
+
     }
 };
+
 PreferencesManager.load();
 const p = state.prefs;
-$("provider").value = p.provider; $("baseUrl").value = p.baseUrl; $("temperature").value = p.temperature; $("tempVal").textContent = Number(p.temperature).toFixed(2) + "x";
-$("contextSize").value = [2048, 4096, 8192, 16384, 32768].includes(String(p.contextSize)) ? String(p.contextSize) : "custom";
+$("provider").value = p.provider; $("baseUrl").value = p.baseUrl; $("temperature").value = p.temperature; $("tempVal").textContent = Number(p.temperature).toFixed(2);
+$("contextSize").value = [2048, 4096, 8192, 16384, 32768].includes(Number(p.contextSize)) ? String(p.contextSize) : "custom";
 if ($("contextSize").value === "custom") { $("customContext").style.display = "block"; $("customContext").value = p.contextSize }
 $("systemPrompt").value = p.systemPrompt; $("sttEngine").value = p.sttEngine; $("speechRate").value = p.speechRate; $("rateVal").textContent = Number(p.speechRate).toFixed(2) + "x";
-$("autoBargeIn").checked = p.autoBargeIn; $("stopCommands").value = p.stopCommands; $("theme").value = p.theme; $("bgColor").value = p.bgColor; $("bgImage").value = p.bgImage;
-App.applyTheme(); UIRenderer.badge(); App.bind(); App.refreshModels();
+$("autoBargeIn").checked = p.autoBargeIn; $("stopCommands").value = p.stopCommands; $("theme").value = p.theme; $("animBg").checked = p.animBg; $("sfx").checked = p.sfx; $("sfxVolume").value = p.sfxVolume; $("sfxVal").textContent = Math.round(p.sfxVolume * 100) + "%";
+$("bgImage").value = p.bgImage; $("bgLogging").checked = !!p.bgLogging; if (p.bgColor) $("bgColor").value = p.bgColor; $("userName").value = p.userName; 
+App.applyTheme(); UIRenderer.badge(); App.bind(); UIRenderer.empty(); App.refreshModels();
 if ("speechSynthesis" in window) { SpeechEngine.populateVoices(); speechSynthesis.onvoiceschanged = () => SpeechEngine.populateVoices() }
-if (!SpeechEngine.nativeSupported()) UIRenderer.toast("Native STT unavailable in this browser — use Offline Vosk-Browser");
+if (!SpeechEngine.nativeSupported()) UIRenderer.toast("Native STT unavailable in this browser — use Offline Vosk-Browser", "warn");
+if ($("ollavox-lang-select")) $("ollavox-lang-select").value = p.language || "en";
+
+const showIntroCb = $("ov-setting-show-intro");
+if (showIntroCb) {
+    const stored = localStorage.getItem("ollavox_show_intro");
+    const enabled = stored !== null ? stored !== "false" : (p.showIntro !== false);
+    showIntroCb.checked = enabled;
+    localStorage.setItem("ollavox_show_intro", String(enabled));
+}
+
+ 
 </script>
+
+
+
+  <script>
+(function () {
+  const splash = document.getElementById("ollavox-splash");
+  const appMain = document.getElementById("app-main");
+  const canvas = document.getElementById("neural-wave");
+  const ctx = canvas.getContext("2d");
+
+  const DURATION_MS = 2900;
+  let rafId = null;
+  let startTime = null;
+  let exitTimer = null;
+
+  function drawWave(timestamp) {
+    if (!startTime) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(elapsed / DURATION_MS, 1);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const midY = canvas.height / 2;
+    const width = canvas.width;
+
+    // Envelope peaks around ~0.8s and settles into a calm idle line
+    const peakEnvelope = Math.sin(Math.min(progress * 1.4, 1) * Math.PI);
+    const settleFactor = Math.max(0.08, Math.pow(1 - progress, 1.6));
+    const amplitude = 46 * peakEnvelope * settleFactor + 3;
+
+    const strands = [
+      { color: "rgba(91, 140, 255, 0.25)", freq: 0.018, speed: 0.011, width: 2 },
+      { color: "rgba(130, 175, 255, 0.55)", freq: 0.024, speed: 0.015, width: 2.5 },
+      { color: "#ffffff", freq: 0.030, speed: 0.019, width: 3 }
+    ];
+
+    strands.forEach((strand, idx) => {
+      ctx.beginPath();
+      ctx.strokeStyle = strand.color;
+      ctx.lineWidth = strand.width;
+
+      for (let x = 0; x <= width; x += 4) {
+        const normX = (x / width) * 2 - 1;
+        const edgeTaper = Math.pow(Math.max(0, 1 - normX * normX), 2.2);
+
+        const y =
+          midY +
+          Math.sin(x * strand.freq - elapsed * strand.speed + idx) *
+            amplitude *
+            edgeTaper;
+
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    if (progress < 1) {
+      rafId = requestAnimationFrame(drawWave);
+    }
+  }
+
+  function playSplash() {
+    // Respect "Show startup intro" setting stored in localStorage
+    const showIntro = localStorage.getItem("ollavox_show_intro");
+    const audio = document.getElementById("ov-intro-audio");
+    if (showIntro === "false") {
+      splash.style.display = "none";
+      if (appMain) appMain.classList.add("is-visible");
+      return;
+    }
+
+    // 3. Play intro audio
+    if (audio) {
+      audio.volume = 0.6;
+      audio.play().catch(() => {
+        const unlockAudio = () => {
+          audio.play().catch(() => {});
+          document.removeEventListener("pointerdown", unlockAudio);
+        };
+        document.addEventListener("pointerdown", unlockAudio, { once: true });
+      });
+    };
+
+    if (!isIntroEnabled()) {
+    splash.style.display = "none";
+    if (appMain) appMain.classList.add("is-visible");
+
+    
+    return;
+}
+
+    cancelAnimationFrame(rafId);
+    clearTimeout(exitTimer);
+    startTime = null;
+
+    splash.style.display = "flex";
+    splash.classList.remove("is-exiting");
+    if (appMain) appMain.classList.remove("is-visible");
+
+    // Retrigger CSS animations cleanly
+    const animatedNodes = splash.querySelectorAll(
+      ".aurora-layer, .dot-matrix, .ring, .wordmark, .subtitle"
+    );
+    animatedNodes.forEach((el) => {
+      el.style.animation = "none";
+      el.offsetHeight; // force reflow
+      el.style.animation = "";
+    });
+
+    rafId = requestAnimationFrame(drawWave);
+
+    // Transition into main workspace
+    exitTimer = setTimeout(() => {
+      splash.classList.add("is-exiting");
+      if (appMain) appMain.classList.add("is-visible");
+    }, DURATION_MS);
+  }
+
+  window.addEventListener("DOMContentLoaded", playSplash);
+
+  const replayBtn = document.getElementById("replay-intro");
+  if (replayBtn) {
+    replayBtn.addEventListener("click", playSplash);
+  }
+})();
+</script>
+
+<script>
+  const I18N = {
+  en: {
+    splash_status: "Initializing local neural voice...",
+    greeting: "Hi, I'm OV. Chat or talk with your local model.",
+    settings_language: "Language",
+    llm_instruction: "Respond naturally in English."
+  },
+  ru: {
+    splash_status: "Инициализация локального нейро-голоса...",
+    greeting: "Привет, я OV. Пишите или говорите с локальной моделью.",
+    settings_language: "Язык интерфейса",
+    llm_instruction: "Отвечай естественно на русском языке."
+  },
+  es: {
+    splash_status: "Inicializando voz neuronal local...",
+    greeting: "Hola, soy OV. Chatea o habla con tu modelo local.",
+    settings_language: "Idioma",
+    llm_instruction: "Responde de forma natural en español."
+  },
+  de: {
+    splash_status: "Lokale neuronale Stimme wird initialisiert...",
+    greeting: "Hallo, ich bin OV. Chatte oder sprich mit deinem lokalen Modell.",
+    settings_language: "Sprache",
+    llm_instruction: "Antworte natürlich auf Deutsch."
+  },
+  fr: {
+    splash_status: "Initialisation de la voix neuronale locale...",
+    greeting: "Salut, je suis OV. Discutez ou parlez avec votre modèle local.",
+    settings_language: "Langue",
+    llm_instruction: "Réponds naturellement en français."
+  },
+  zh: {
+    splash_status: "正在初始化本地神经语音...",
+    greeting: "你好，我是 OV。与你的本地模型聊天或语音对话。",
+    settings_language: "语言",
+    llm_instruction: "请用自然流畅的中文回答。"
+  }
+};
+
+function applyLanguage(langCode) {
+  const lang = I18N[langCode] ? langCode : "en";
+  localStorage.setItem("ollavox_lang", lang);
+  document.documentElement.lang = lang;
+
+  // Update all tagged UI text
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (I18N[lang][key]) {
+      el.textContent = I18N[lang][key];
+    }
+  });
+
+  // Expose active language config for your LLM, STT, and TTS modules
+  window.OllaVoxLocale = {
+    code: lang,
+    systemPromptHint: I18N[lang].llm_instruction
+  };
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const savedLang = localStorage.getItem("ollavox_lang") || "en";
+  const selector = document.getElementById("ollavox-lang-select");
+
+  if (selector) {
+    selector.value = savedLang;
+    selector.addEventListener("change", (e) => applyLanguage(e.target.value));
+  }
+
+  applyLanguage(savedLang);
+});
+
+</script>
+
+
 </body>
 </html>
