@@ -28,7 +28,7 @@ Most local LLM interfaces require heavy Docker containers, massive node_modules 
 OllaVox puts a fast, conversational voice and text interface into one single HTML file using pure Vanilla JavaScript and native browser APIs. No Docker. No Node.js. No Python. Just double-click ollavox.html and talk to your local LLMs.
 
 <div align="center">
-<img src="/Users/alexson/Workspace_Sequoia/GH-Logic-HQ/portfolio/OllaVox/ollavox_dev_sergi/gh_pub/Sergio_Ottovini/ollaVox-fork/docs/img/ollavox-app-in-action.gif">
+<img src="docs/img/ollavox-app-in-action.gif">
 </div>
 
 
